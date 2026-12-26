@@ -59,7 +59,8 @@ class GuiTests(unittest.TestCase):
             icon = response.read().decode()
             self.assertEqual(response.headers["Content-Type"], "image/svg+xml")
         self.assertIn("viewBox=\"0 0 40 40\"", icon)
-        self.assertIn("#315d7b", icon)
+        self.assertIn("#304250", icon)
+        self.assertIn("M10 10 19.8 30 30 10", icon)
 
     def test_source_scan_returns_json(self):
         with self.post({"mode": "source", "directory": "examples/sample_app"}) as response:
