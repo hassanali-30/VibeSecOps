@@ -6,3 +6,6 @@ build/
 dist/
 *.sarif
 *.report.json
+target/
+frontend/**/bin/
+frontend/**/obj/

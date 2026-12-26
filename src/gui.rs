@@ -1,9 +1,35 @@
 use crate::{checklist,history,report,source,web};
 use serde_json::{json,Value};
-use std::{fs,path::{Path,PathBuf},io::Read};
+use std::{fs,io::Read,net::TcpStream,path::{Path,PathBuf},process::Command,thread,time::Duration};
 use tiny_http::{Header,Response,Server};
 
-pub fn serve()->Result<(),String>{let server=Server::http("127.0.0.1:8765").map_err(|e|e.to_string())?;println!("VibeSecOps: http://127.0.0.1:8765");for mut req in server.incoming_requests(){let method=req.method().as_str();let url=req.url();let mut body=Vec::new();let response=if method=="GET"&&url=="/"{Response::from_string(include_str!("../assets/index.html")).with_header(Header::from_bytes("Content-Type","text/html; charset=utf-8").unwrap())}else if method=="GET"&&url=="/favicon.svg"{Response::from_string(include_str!("../assets/icon.svg")).with_header(Header::from_bytes("Content-Type","image/svg+xml").unwrap())}else if method=="POST"&&url=="/scan"{if req.as_reader().take(1024*1024).read_to_end(&mut body).is_err(){error_response("Unable to read request")}else{match serde_json::from_slice::<Value>(&body).map_err(|_|"Request body must be JSON".to_string()).and_then(scan_json){Ok(v)=>json_response(v),Err(e)=>error_response(&e)}}}else if method=="POST"&&url=="/scan-upload"{if req.as_reader().take(32*1024*1024).read_to_end(&mut body).is_err(){error_response("Unable to read upload")}else{let content=req.headers().iter().find(|h|h.field.as_str().to_string().eq_ignore_ascii_case("Content-Type")).map(|h|h.value.as_str().to_string()).unwrap_or_default();match upload_files(&content,&body){Ok((mode,files,history_flag))=>match scan_uploaded(mode,&files,history_flag){Ok(v)=>json_response(v),Err(e)=>error_response(&e)},Err(e)=>error_response(&e)}}}else if method=="POST"&&url=="/fix-upload"{if req.as_reader().take(32*1024*1024).read_to_end(&mut body).is_err(){error_response("Unable to read upload")}else{let content=req.headers().iter().find(|h|h.field.as_str().to_string().eq_ignore_ascii_case("Content-Type")).map(|h|h.value.as_str().to_string()).unwrap_or_default();match upload_files(&content,&body){Ok((_,files,_))=>match fixed_zip(files){Ok((bytes,fixed,remaining))=>Response::from_data(bytes).with_header(Header::from_bytes("Content-Type","application/zip").unwrap()).with_header(Header::from_bytes("Content-Disposition","attachment; filename=VibeSecOps-reviewed-copy.zip").unwrap()).with_header(Header::from_bytes("X-VibeSecOps-Fixes",fixed.to_string()).unwrap()).with_header(Header::from_bytes("X-VibeSecOps-Remaining",remaining.to_string()).unwrap()),Err(e)=>error_response(&e)},Err(e)=>error_response(&e)}}}else{Response::from_string("Not found").with_status_code(404)};let _=req.respond(response);}Ok(())}
+pub fn serve()->Result<(),String>{
+    let server=Server::http("127.0.0.1:8767").map_err(|e|e.to_string())?;
+    let frontend_dir=PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("frontend/VibeSecOps.Web");
+    let project=frontend_dir.join("VibeSecOps.Web.csproj");
+    let mut frontend=Command::new("dotnet").args(["run","--no-launch-profile","--project"]).arg(project).current_dir(frontend_dir).spawn().map_err(|_|"The .NET 8 SDK is required to start the VibeSecOps interface".to_string())?;
+    let mut ready=false;
+    for _ in 0..120{if frontend.try_wait().map_err(|e|e.to_string())?.is_some(){return Err("The .NET interface stopped before it was ready".into())}if TcpStream::connect(("127.0.0.1",8765)).is_ok(){ready=true;break}thread::sleep(Duration::from_millis(250));}
+    if !ready{return Err("The .NET interface did not start within 30 seconds".into())}
+    println!("VibeSecOps .NET interface: http://127.0.0.1:8765");
+    for mut req in server.incoming_requests(){
+        let method=req.method().as_str();let url=req.url();let mut body=Vec::new();
+        let response=if method=="POST"&&url=="/scan"{
+            if req.as_reader().take(1024*1024).read_to_end(&mut body).is_err(){error_response("Unable to read request")}else{match serde_json::from_slice::<Value>(&body).map_err(|_|"Request body must be JSON".to_string()).and_then(scan_json){Ok(v)=>json_response(v),Err(e)=>error_response(&e)}}
+        }else if method=="POST"&&(url=="/scan-upload"||url=="/fix-upload"){
+            if req.as_reader().take(32*1024*1024).read_to_end(&mut body).is_err(){error_response("Unable to read upload")}else{
+                let content=req.headers().iter().find(|h|h.field.as_str().to_string().eq_ignore_ascii_case("Content-Type")).map(|h|h.value.as_str().to_string()).unwrap_or_default();
+                match upload_files(&content,&body){
+                    Ok((mode,files,history_flag)) if url=="/scan-upload"=>match scan_uploaded(mode,&files,history_flag){Ok(v)=>json_response(v),Err(e)=>error_response(&e)},
+                    Ok((_,files,_))=>match fixed_zip(files){Ok((bytes,fixed,remaining))=>Response::from_data(bytes).with_header(Header::from_bytes("Content-Type","application/zip").unwrap()).with_header(Header::from_bytes("Content-Disposition","attachment; filename=VibeSecOps-reviewed-copy.zip").unwrap()).with_header(Header::from_bytes("X-VibeSecOps-Fixes",fixed.to_string()).unwrap()).with_header(Header::from_bytes("X-VibeSecOps-Remaining",remaining.to_string()).unwrap()),Err(e)=>error_response(&e)},
+                    Err(e)=>error_response(&e)
+                }
+            }
+        }else{Response::from_string("Not found").with_status_code(404)};
+        let _=req.respond(response);
+    }
+    Ok(())
+}
 
 fn json_response(v:Value)->Response<std::io::Cursor<Vec<u8>>>{Response::from_string(v.to_string()).with_header(Header::from_bytes("Content-Type","application/json; charset=utf-8").unwrap())}
 fn error_response(e:&str)->Response<std::io::Cursor<Vec<u8>>>{Response::from_string(json!({"error":e}).to_string()).with_status_code(400).with_header(Header::from_bytes("Content-Type","application/json; charset=utf-8").unwrap())}
