@@ -17,4 +17,4 @@ vibesecops-gui = "vibesecops.gui:main"
 include = ["vibesecops*"]
 
 [tool.setuptools.package-data]
-vibesecops = ["static/*.html"]
+vibesecops = ["static/*.html", "static/*.svg"]
