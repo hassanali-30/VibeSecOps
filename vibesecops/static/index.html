@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="light">
-  <title>BifrostSec | Application QA</title>
+  <title>VibeSecOps | Security QA</title>
   <style>
     :root {
       color-scheme: light;
@@ -13,11 +13,11 @@
       --line: #dce3e8;
       --paper: #f5f7f8;
       --surface: #fff;
-      --nav: #172631;
-      --nav-muted: #a8b5bd;
-      --accent: #087e83;
-      --accent-dark: #06676b;
-      --accent-soft: #e5f4f2;
+      --nav: #fff;
+      --nav-muted: #687783;
+      --accent: #315d7b;
+      --accent-dark: #254b66;
+      --accent-soft: #eaf0f5;
       --warn: #996317;
       --warn-soft: #fff5df;
       --danger: #a23b3b;
@@ -32,19 +32,21 @@
     button, input, select { font: inherit; }
     button { cursor: pointer; }
     .app { min-height: 100vh; display: grid; grid-template-columns: 232px minmax(0, 1fr); }
-    .sidebar { display: flex; flex-direction: column; min-height: 100vh; padding: 22px 14px; color: white; background: var(--nav); }
-    .brand { display: flex; align-items: center; gap: 11px; padding: 0 9px 25px; border-bottom: 1px solid #34434d; }
-    .brand-mark { display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid #4b6f72; border-radius: 7px; color: #70d3cc; font-size: 17px; font-weight: 700; }
-    .brand-name { font-size: 13px; font-weight: 700; letter-spacing: .08em; }
+    .sidebar { display: flex; flex-direction: column; min-height: 100vh; padding: 22px 14px; color: var(--ink); background: var(--nav); border-right: 1px solid var(--line); }
+    .brand { display: flex; align-items: center; gap: 11px; padding: 0 9px 25px; border-bottom: 1px solid #e3e8ec; }
+    .brand-mark { display: grid; place-items: center; width: 31px; height: 31px; border: 1px solid #b8c7d1; border-radius: 5px; color: #315d7b; font-size: 10px; font-weight: 750; letter-spacing: -.04em; }
+    .brand-name { font-size: 15px; font-weight: 700; letter-spacing: -.025em; }
     .brand-sub { display: block; margin-top: 1px; color: var(--nav-muted); font-size: 11px; letter-spacing: 0; font-weight: 400; }
-    .nav-label { padding: 23px 10px 8px; color: #7f909a; font-size: 10px; font-weight: 700; letter-spacing: .11em; text-transform: uppercase; }
+    .nav-label { padding: 23px 10px 8px; color: #7b8790; font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
     .nav { display: grid; gap: 4px; }
-    .nav a { display: flex; align-items: center; gap: 10px; padding: 9px 10px; color: #d4dde1; text-decoration: none; border-radius: 6px; font-size: 13px; }
-    .nav a:hover, .nav a.active { color: white; background: #283a45; }
-    .nav-icon { width: 18px; color: #91a4ad; text-align: center; font-size: 14px; }
-    .nav a.active .nav-icon { color: #75d5ce; }
-    .side-note { margin-top: auto; padding: 12px 10px 0; border-top: 1px solid #34434d; color: var(--nav-muted); font-size: 11px; }
-    .side-note strong { display: block; margin-bottom: 3px; color: #e1e8eb; font-size: 11px; }
+    .nav a { display: flex; align-items: center; gap: 10px; padding: 9px 10px; color: #53616d; text-decoration: none; border-radius: 5px; font-size: 12px; }
+    .nav a:hover { color: #243b50; background: #f4f6f8; }
+    .nav a.active { color: #254b66; background: #edf2f6; font-weight: 650; }
+    .nav-icon { display: inline-flex; align-items: center; justify-content: center; width: 17px; color: #71818d; }
+    .nav-icon svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+    .nav a.active .nav-icon { color: #315d7b; }
+    .side-note { margin-top: auto; padding: 12px 10px 0; border-top: 1px solid #e3e8ec; color: var(--nav-muted); font-size: 10px; }
+    .side-note strong { display: block; margin-bottom: 3px; color: #33414d; font-size: 10px; }
     .main { min-width: 0; }
     .topbar { height: 58px; display: flex; justify-content: space-between; align-items: center; padding: 0 clamp(20px, 4vw, 54px); background: var(--surface); border-bottom: 1px solid var(--line); }
     .crumb { color: var(--muted); font-size: 12px; }
@@ -137,14 +139,14 @@
   <div class="app">
     <aside class="sidebar" aria-label="Main navigation">
       <div class="brand">
-        <div class="brand-mark" aria-hidden="true">B</div>
-        <div class="brand-name">BIFROSTSEC<span class="brand-sub">Application QA</span></div>
+        <div class="brand-mark" aria-hidden="true">VS</div>
+        <div class="brand-name">VibeSecOps<span class="brand-sub">Security QA</span></div>
       </div>
       <div class="nav-label">Workspace</div>
       <nav class="nav">
-        <a class="active" href="#source"><span class="nav-icon" aria-hidden="true">▦</span>Source review</a>
-        <a href="#website"><span class="nav-icon" aria-hidden="true">↗</span>Website checks</a>
-        <a href="#checklist"><span class="nav-icon" aria-hidden="true">☷</span>Security checklist</a>
+        <a class="active" href="#source"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 18 18"><path d="m7 4-4 5 4 5M11 4l4 5-4 5M10 3 8 15"/></svg></span>Source review</a>
+        <a href="#website"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 18 18"><circle cx="9" cy="9" r="6.5"/><path d="M2.8 9h12.4M9 2.5a10 10 0 0 1 0 13M9 2.5a10 10 0 0 0 0 13"/></svg></span>Website checks</a>
+        <a href="#checklist"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 18 18"><path d="m3 5 1.5 1.5L7 4M9 5h6M3 10l1.5 1.5L7 9M9 10h6M3 15l1.5 1.5L7 14M9 15h6"/></svg></span>Security checklist</a>
       </nav>
       <div class="side-note"><strong>Local analysis</strong>Selected files are processed by this machine. No external scan service is used.</div>
     </aside>
@@ -272,9 +274,9 @@
         const response = await fetch('/fix-upload', {method:'POST', body:form});
         if (!response.ok) { const error = await response.json(); throw new Error(error.error || 'Fix run failed'); }
         const blob = await response.blob(); const url = URL.createObjectURL(blob); const link = document.createElement('a');
-        link.href = url; link.download = 'BifrostSec-reviewed-copy.zip'; link.click(); URL.revokeObjectURL(url);
-        const fixes = response.headers.get('X-Bifrost-Fixes') || '0'; const remaining = response.headers.get('X-Bifrost-Remaining') || '0';
-        out.className = 'result show'; out.innerHTML = `<div class="result-message"><div class="status-note ${Number(remaining) ? 'warn' : 'good'}"><strong>Reviewed copy downloaded.</strong><br>${esc(fixes)} safe correction${Number(fixes) === 1 ? '' : 's'} applied · ${esc(remaining)} finding${Number(remaining) === 1 ? '' : 's'} remain. Open <b>BIFROSTSEC_QA_FIX_REPORT.json</b> in the ZIP to compare the scans.</div></div>`;
+        link.href = url; link.download = 'VibeSecOps-reviewed-copy.zip'; link.click(); URL.revokeObjectURL(url);
+        const fixes = response.headers.get('X-VibeSecOps-Fixes') || '0'; const remaining = response.headers.get('X-VibeSecOps-Remaining') || '0';
+        out.className = 'result show'; out.innerHTML = `<div class="result-message"><div class="status-note ${Number(remaining) ? 'warn' : 'good'}"><strong>Reviewed copy downloaded.</strong><br>${esc(fixes)} safe correction${Number(fixes) === 1 ? '' : 's'} applied · ${esc(remaining)} finding${Number(remaining) === 1 ? '' : 's'} remain. Open <b>VIBESECOPS_QA_FIX_REPORT.json</b> in the ZIP to compare the scans.</div></div>`;
       } catch (error) { out.className = 'result show'; out.innerHTML = `<div class="result-message"><div class="status-note error">${esc(error.message)}</div></div>`; }
     }
     function runSource() { scanPath('source', 'sourceOut', {directory:document.getElementById('path').value}); }
