@@ -1,10 +1,10 @@
 # VibeSecOps
 
-**QA and security review for AI-generated applications and websites.**
+**Security review for AI-generated applications and websites.**
 
 VibeSecOps helps developers inspect AI-generated source and configuration before deployment. It combines an offline source scanner with a bounded local web-header review. The GUI can also make a disposable copy of selected files, apply a small set of exact safe corrections, and scan the copy again. Reports contain rule IDs, severity, source locations and remediation guidance without reproducing detected credential values.
 
-## QA and safe fixes
+## Safe fixes
 
 In the GUI, choose the project folder or files and select **Scan source** to review them. Select **Create fixed copy** to get a ZIP with the selected files, a before-and-after scan report, and any safe corrections. The original files are not changed. The current auto-fix set is deliberately narrow: Python `debug=True` and disabled TLS verification, plus JavaScript/TypeScript `rejectUnauthorized: false`. Findings outside these exact patterns stay open for manual review. Review the downloaded diff and report before using the copy.
 
@@ -62,7 +62,7 @@ py -m pip install -e .
 py -m vibesecops.gui
 ```
 
-It opens at `http://127.0.0.1:8765` and provides three distinct reviews: a static source scan, a read-only header check against a running loopback website, and a 27-control checklist that maps evidence while leaving unverified controls open. Choose the project once; the same folder or selected files can be used for source QA, checklist review, and **Fix safe issues and rescan**. The fixer returns a separate downloadable copy. Only selected files are sent to the loopback app; it does not get unrestricted access to your computer. Uploads are limited to 5,000 files, 1 MiB per file, and 25 MiB total, then removed after the scan. The server binds to loopback only. Stop it with `Ctrl+C`.
+It opens at `http://127.0.0.1:8765` and offers three distinct reviews: a static source scan, a read-only header check against a running loopback website, and recommendations mapped to 27 security controls. Choose the project once; the same folder or selected files can be used for source review, recommendations, and safe fixes. The fixer returns a separate downloadable copy. Only selected files are sent to the loopback app; it does not get unrestricted access to your computer. Uploads are limited to 5,000 files, 1 MiB per file, and 25 MiB total, then removed after the scan. The server binds to loopback only. Stop it with `Ctrl+C`.
 
 ```bash
 git clone https://github.com/hassanali-30/VibeSecOps.git
@@ -123,9 +123,9 @@ python -m compileall -q vibesecops tests examples
 
 GitHub Actions runs the test suite and sample source scan on Python 3.10, 3.12 and 3.13.
 
-## Limitations and review checklist
+## Limitations and reviewer guidance
 
-- Checklist controls without scanner evidence remain unverified unless a reviewer supplies a redacted attestation. The tool does not independently validate manual evidence.
+- Controls without scanner evidence remain unverified unless a reviewer supplies a redacted attestation. The tool does not independently validate manual evidence.
 - Git history checks are opt-in, local-only and bounded to recent non-merge commits. They are not an exhaustive history scan or key-rotation service.
 - Safe fixes only cover the exact patterns documented above. They do not repair business logic, authentication, authorization, secrets, dependencies or framework-specific behavior.
 
