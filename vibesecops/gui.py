@@ -2,7 +2,6 @@
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from email import policy
 from email.parser import BytesParser
-from .checklist import CONTROLS
 import json
 from io import BytesIO
 from pathlib import Path
@@ -30,10 +29,7 @@ class Handler(BaseHTTPRequestHandler):
             return
         if self.path not in ("/", "/index.html"):
             self.send_error(404); return
-        controls = [{"id": c.id, "title": c.title, "verification": c.verification} for c in CONTROLS]
-        rows = "".join(f"<div class=\"control\"><b>{c['id']:02d}</b><strong>{c['title']}</strong><em>not verified</em><small>{c['verification']}</small></div>" for c in controls)
-        page = PAGE.replace("__CONTROL_ROWS__", rows)
-        data = page.encode()
+        data = PAGE.encode()
         self.send_response(200); self.send_header("Content-Type", "text/html; charset=utf-8")
         self.send_header("Content-Length", str(len(data))); self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Content-Security-Policy", "default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'")
@@ -188,7 +184,7 @@ class Handler(BaseHTTPRequestHandler):
                 before = subprocess.run([sys.executable, "-m", "vibesecops", "source", str(root), "--fail-on", "none"],
                                         capture_output=True, text=True, timeout=30, check=False)
                 if before.returncode not in (0, 1):
-                    raise ValueError(before.stderr.strip() or "Initial QA scan could not complete")
+                    raise ValueError(before.stderr.strip() or "Initial source review could not complete")
                 before_report = json.loads(before.stdout)
                 if before_report.get("coverage", {}).get("files_scanned", 0) == 0:
                     raise ValueError("No supported source files were found. Choose the project source folder or select files such as .py, .js, .ts, .tsx, .vue, .svelte, .astro or .html.")
@@ -196,11 +192,11 @@ class Handler(BaseHTTPRequestHandler):
                 after = subprocess.run([sys.executable, "-m", "vibesecops", "source", str(root), "--fail-on", "none"],
                                        capture_output=True, text=True, timeout=30, check=False)
                 if after.returncode not in (0, 1):
-                    raise ValueError(after.stderr.strip() or "Verification scan could not complete")
+                    raise ValueError(after.stderr.strip() or "Verification review could not complete")
                 after_report = json.loads(after.stdout)
                 fix_count = len(applied)
                 remaining_count = len(after_report.get("findings", []))
-                manifest = {"kind": "vibesecops_qa_fix_report", "safe_fixes_applied": applied,
+                manifest = {"kind": "vibesecops_review_report", "safe_fixes_applied": applied,
                             "before": before_report, "after": after_report,
                             "note": "Only exact low-ambiguity replacements were applied. Review every change; remaining findings need manual work."}
                 archive = BytesIO()
@@ -209,7 +205,7 @@ class Handler(BaseHTTPRequestHandler):
                         path = root.joinpath(*relative.parts)
                         if path.is_file():
                             package.write(path, relative.as_posix())
-                    package.writestr("VIBESECOPS_QA_FIX_REPORT.json", json.dumps(manifest, indent=2))
+                    package.writestr("VIBESECOPS_REVIEW_REPORT.json", json.dumps(manifest, indent=2))
             body = archive.getvalue(); status = 200
         except Exception as error:
             body = json.dumps({"error": str(error)}).encode(); status = 400
@@ -228,7 +224,7 @@ class Handler(BaseHTTPRequestHandler):
 
 def main():
     server = ThreadingHTTPServer(("127.0.0.1", 8765), Handler)
-    print("VibeSecOps Security QA: http://127.0.0.1:8765", flush=True)
+    print("VibeSecOps Security Review: http://127.0.0.1:8765", flush=True)
     webbrowser.open("http://127.0.0.1:8765")
     try: server.serve_forever()
     except KeyboardInterrupt: pass
