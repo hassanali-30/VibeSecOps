@@ -32,7 +32,7 @@ class GuiTests(unittest.TestCase):
         return urlopen(req, timeout=10)
 
     def post_files(self, files, endpoint="/scan-upload"):
-        boundary = "----BifrostSecGuiTestBoundary"
+        boundary = "----VibeSecOpsGuiTestBoundary"
         chunks = [f"--{boundary}\r\nContent-Disposition: form-data; name=\"mode\"\r\n\r\nsource\r\n".encode()]
         for name, content in files:
             chunks.append((f"--{boundary}\r\nContent-Disposition: form-data; name=\"files\"; filename=\"{name}\"\r\n"
@@ -87,10 +87,10 @@ class GuiTests(unittest.TestCase):
         original = b"app.run(debug=True)\nvalue = eval('1')\n"
         with self.post_files([("app.py", original)], "/fix-upload") as response:
             archive_bytes = response.read()
-            self.assertEqual(response.headers["X-Bifrost-Fixes"], "1")
+            self.assertEqual(response.headers["X-VibeSecOps-Fixes"], "1")
         with ZipFile(BytesIO(archive_bytes)) as archive:
             fixed = archive.read("app.py").decode()
-            report = json.loads(archive.read("BIFROSTSEC_QA_FIX_REPORT.json"))
+            report = json.loads(archive.read("VIBESECOPS_QA_FIX_REPORT.json"))
         self.assertIn("debug=False", fixed)
         self.assertEqual(report["before"]["summary"]["high"], 1)
         self.assertEqual(report["after"]["summary"]["high"], 1)
