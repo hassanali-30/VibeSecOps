@@ -47,6 +47,11 @@
     .nav-icon { display: inline-flex; align-items: center; justify-content: center; width: 17px; color: #a5b4bf; }
     .nav-icon svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
     .nav a.active .nav-icon { color: #315d7b; }
+    .sidebar-recommendations { margin-top: 19px; padding: 12px 10px; border: 1px solid #394754; border-radius: 5px; background: #263541; }
+    .sidebar-recommendations h2 { margin: 0 0 7px; color: #eef2f5; font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+    .sidebar-recommendations p { margin: 0; color: #b9c5cd; font-size: 10px; line-height: 1.55; }
+    .sidebar-recommendations ul { margin: 7px 0 0; padding-left: 14px; color: #d9e1e6; font-size: 10px; }
+    .sidebar-recommendations li + li { margin-top: 3px; }
     .side-note { margin-top: auto; padding: 12px 10px 0; border-top: 1px solid #394754; color: var(--nav-muted); font-size: 10px; }
     .side-note strong { display: block; margin-bottom: 3px; color: #f0f3f5; font-size: 10px; }
     .main { min-width: 0; }
@@ -152,28 +157,27 @@
     .spin { display: inline-block; width: 12px; height: 12px; border: 2px solid #bfdfdc; border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; vertical-align: -2px; }
     @keyframes spin { to { transform: rotate(360deg); } }
     @media (max-width: 900px) { .app { grid-template-columns: 190px minmax(0,1fr); } .work-grid { grid-template-columns: 1fr; } }
-    @media (max-width: 650px) { .app { display: block; } .sidebar { min-height: auto; padding: 12px; } .brand { padding: 0 4px 12px; } .sidebar .nav-label, .side-note { display: none; } .nav { display: flex; gap: 4px; padding-top: 10px; overflow-x: auto; } .nav a { padding: 7px 9px; white-space: nowrap; font-size: 11px; } .nav-icon { display: none; } .topbar { height: 46px; padding: 0 16px; } .content { padding: 22px 14px 34px; } .page-heading { align-items: flex-start; flex-direction: column; gap: 5px; margin-bottom: 17px; } h1 { font-size: 22px; } .heading-meta { white-space: normal; } .purpose-head { display: block; } .purpose-head p { margin-top: 3px; } .purpose-grid { grid-template-columns: 1fr; } .panel-head, .panel-body { padding-left: 13px; padding-right: 13px; } .path-row { flex-direction: column; } .source-actions { flex-wrap: wrap; } .metric-grid { gap: 6px; } .metric { padding: 9px; } .metric-value { font-size: 15px; } .control { grid-template-columns: 23px minmax(90px,1fr) 80px; } .control small { grid-column: 2 / -1; } .check-toolbar { flex-wrap: wrap; justify-content: flex-end; } }
+    @media (max-width: 650px) { .app { display: block; } .sidebar { min-height: auto; padding: 12px; } .brand { padding: 0 4px 12px; } .sidebar-recommendations { display: none; } .side-note { margin-top: 11px; padding-top: 9px; } .topbar { height: 46px; padding: 0 16px; } .content { padding: 22px 14px 34px; } .page-heading { align-items: flex-start; flex-direction: column; gap: 5px; margin-bottom: 17px; } h1 { font-size: 22px; } .heading-meta { white-space: normal; } .purpose-head { display: block; } .purpose-head p { margin-top: 3px; } .purpose-grid { grid-template-columns: 1fr; } .panel-head, .panel-body { padding-left: 13px; padding-right: 13px; } .path-row { flex-direction: column; } .source-actions { flex-wrap: wrap; } .metric-grid { gap: 6px; } .metric { padding: 9px; } .metric-value { font-size: 15px; } .control { grid-template-columns: 23px minmax(90px,1fr) 80px; } .control small { grid-column: 2 / -1; } .check-toolbar { flex-wrap: wrap; justify-content: flex-end; } }
   </style>
 </head>
 <body>
   <div class="app">
-    <aside class="sidebar" aria-label="Main navigation">
+    <aside class="sidebar" aria-label="VibeSecOps project panel">
       <div class="brand">
         <div class="brand-mark" aria-hidden="true"><img src="/favicon.svg" alt=""></div>
         <div class="brand-name">VibeSecOps<span class="brand-sub">Security review</span></div>
       </div>
-      <div class="nav-label">Workspace</div>
-      <nav class="nav">
-        <a class="active" href="#source"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 18 18"><path d="m7 4-4 5 4 5M11 4l4 5-4 5M10 3 8 15"/></svg></span>Source review</a>
-        <a href="#website"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 18 18"><circle cx="9" cy="9" r="6.5"/><path d="M2.8 9h12.4M9 2.5a10 10 0 0 1 0 13M9 2.5a10 10 0 0 0 0 13"/></svg></span>Website checks</a>
-        <a href="#recommendations"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 18 18"><path d="M4 4.5h10M4 9h10M4 13.5h7"/><circle cx="2" cy="4.5" r=".7" fill="currentColor" stroke="none"/><circle cx="2" cy="9" r=".7" fill="currentColor" stroke="none"/><circle cx="2" cy="13.5" r=".7" fill="currentColor" stroke="none"/></svg></span>Recommendations</a>
-      </nav>
+      <section class="sidebar-recommendations" aria-labelledby="sidebar-recommendations-heading">
+        <h2 id="sidebar-recommendations-heading">Recommendations</h2>
+        <p id="sidebarRecommendationSummary" aria-live="polite">Run a project review to see the next security actions here.</p>
+        <ul id="sidebarRecommendationList"></ul>
+      </section>
       <div class="side-note"><strong>Designed and built by Hassan Ali</strong>Selected files are processed locally. No external scan service is used.</div>
     </aside>
 
     <div class="main">
       <header class="topbar">
-        <div class="crumb">Workspace <span aria-hidden="true">/</span> <strong>Security review</strong></div>
+        <div class="crumb"><strong>VibeSecOps</strong> <span aria-hidden="true">/</span> Security review</div>
         <div class="local-status"><span class="local-dot"></span>Running on this machine</div>
       </header>
       <main class="content">
@@ -266,6 +270,13 @@
         return `<article class="recommendation"><div class="recommendation-top"><h3>${esc(group.title)}</h3><span class="recommendation-state ${issues.length ? 'attention' : ''}">${esc(state)}</span></div><ul>${recommendations.map(text => `<li>${esc(text)}</li>`).join('')}</ul></article>`;
       }).join('');
       const counts = `<div class="metric-grid"><div class="metric"><div class="metric-name">Findings to address</div><div class="metric-value">${flagged.length}</div><div class="metric-note">Mapped to controls</div></div><div class="metric"><div class="metric-name">Controls to verify</div><div class="metric-value">${manual.length}</div><div class="metric-note">Need runtime or reviewer evidence</div></div><div class="metric"><div class="metric-name">Controls tracked</div><div class="metric-value">${controls.length}</div><div class="metric-note">Included in this review</div></div></div>`;
+      const sidebarSummary = document.getElementById('sidebarRecommendationSummary');
+      const sidebarList = document.getElementById('sidebarRecommendationList');
+      const activeGroups = groups.filter(group => controls.some(item => group.ids.includes(item.id) && open.includes(item))).slice(0, 3);
+      if (sidebarSummary) sidebarSummary.textContent = flagged.length
+        ? `${flagged.length} findings to address. ${manual.length} controls still need verification.`
+        : `${manual.length} controls still need verification.`;
+      if (sidebarList) sidebarList.innerHTML = activeGroups.map(group => `<li>${esc(group.title)}</li>`).join('');
       out.className = 'result show';
       out.innerHTML = `<div class="result-head"><strong>Recommended next steps</strong><span>Based on this project review</span></div>${counts}<div class="recommendations">${cards || '<div class="status-note good">No open recommendations from the available evidence.</div>'}</div>`;
     }
