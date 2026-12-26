@@ -1,0 +1,16 @@
+name: Rust checks
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo test
+      - run: cargo build --release
+      - run: cargo run --quiet -- source examples/sample_app --fail-on none
+      - run: cargo run --quiet -- recommendations examples/sample_app --fail-on none

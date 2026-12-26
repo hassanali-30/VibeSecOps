@@ -54,9 +54,9 @@ These are the recommended implementation choices provided with the checklist, no
 ## Running the 27-point checklist
 
 ```bash
-python -m vibesecops checklist /path/to/app --output checklist.report.json
-python -m vibesecops checklist /path/to/git-repo --history --max-commits 25
-python -m vibesecops checklist /path/to/app --url http://127.0.0.1:8766/secure
+cargo run -- recommendations /path/to/app --output checklist.report.json
+cargo run -- recommendations /path/to/git-repo --history --max-commits 25
+cargo run -- web http://127.0.0.1:8766/secure
 ```
 
 - `attention_required`: one or more automated review signals apply to the control.
@@ -77,7 +77,7 @@ Provide a compact, redacted JSON object keyed by control ID. For each reviewed c
 ```
 
 ```bash
-python -m vibesecops checklist /path/to/app --evidence evidence.json --require-complete
+cargo run -- recommendations /path/to/app --evidence evidence.json --require-complete
 ```
 
 A manual failure always yields exit code 1; `--require-complete` also fails for unverified or attention-required controls. The normal scanner severity threshold applies independently. Scan reports retain findings and distinguish user-supplied evidence from automated observations.
