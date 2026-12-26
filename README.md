@@ -25,6 +25,8 @@ cargo run -- recommendations examples/sample_app
 cargo run -- recommendations examples/sample_app --history
 ```
 
+To try the header review against a local fixture, start `cargo run --example demo_web`, then run `cargo run -- web http://127.0.0.1:8766/secure` in another terminal. The `/insecure` route intentionally omits headers so the review can show findings.
+
 Reports are JSON by default. Source, web and history commands also support `--format sarif`; `--output FILE` refuses to overwrite an existing path. `--fail-on` accepts `info`, `low`, `medium`, `high`, or `none`.
 
 ## Build and check

@@ -12,5 +12,6 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - run: cargo test
       - run: cargo build --release
+      - run: cargo build --example demo_web
       - run: cargo run --quiet -- source examples/sample_app --fail-on none
       - run: cargo run --quiet -- recommendations examples/sample_app --fail-on none
