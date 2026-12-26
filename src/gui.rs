@@ -13,7 +13,7 @@ pub fn serve()->Result<(),String>{
     if !ready{return Err("The .NET interface did not start within 30 seconds".into())}
     println!("VibeSecOps .NET interface: http://127.0.0.1:8765");
     for mut req in server.incoming_requests(){
-        let method=req.method().as_str();let url=req.url();let mut body=Vec::new();
+        let method=req.method().as_str().to_string();let url=req.url().to_string();let mut body=Vec::new();
         let response=if method=="POST"&&url=="/scan"{
             if req.as_reader().take(1024*1024).read_to_end(&mut body).is_err(){error_response("Unable to read request")}else{match serde_json::from_slice::<Value>(&body).map_err(|_|"Request body must be JSON".to_string()).and_then(scan_json){Ok(v)=>json_response(v),Err(e)=>error_response(&e)}}
         }else if method=="POST"&&(url=="/scan-upload"||url=="/fix-upload"){
