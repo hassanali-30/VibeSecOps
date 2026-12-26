@@ -11,7 +11,7 @@ dependencies = []
 
 [project.scripts]
 vibesecops = "vibesecops.cli:main"
-bifrostsec = "vibesecops.gui:main"
+vibesecops-gui = "vibesecops.gui:main"
 
 [tool.setuptools.packages.find]
 include = ["vibesecops*"]
