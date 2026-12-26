@@ -47,9 +47,9 @@ class GuiTests(unittest.TestCase):
         page = urlopen(self.base + "/", timeout=5).read().decode()
         ids = re.findall(r'class="control"><b>(\d{2})</b>', page)
         self.assertEqual(ids, [f"{i:02d}" for i in range(1, 28)])
-        self.assertIn("27-point application security checklist", page)
-        self.assertIn("No supported source files found", page)
-        self.assertLess(page.index('<details class="control-details">'),
+        self.assertIn("Application security checklist", page)
+        self.assertIn("Fix safe issues and rescan", page)
+        self.assertLess(page.index('<details class="check-details">'),
                         page.index('class="control"><b>01</b>'))
 
     def test_source_scan_returns_json(self):
