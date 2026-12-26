@@ -1,7 +1,6 @@
 """Smoke tests for the local browser GUI."""
 import json
 from io import BytesIO
-import re
 import threading
 import unittest
 from http.server import ThreadingHTTPServer
@@ -43,25 +42,23 @@ class GuiTests(unittest.TestCase):
                       headers={"Content-Type": f"multipart/form-data; boundary={boundary}"}, method="POST")
         return urlopen(req, timeout=10)
 
-    def test_page_renders_all_27_controls(self):
+    def test_page_explains_reviews_and_shows_recommendations(self):
         page = urlopen(self.base + "/", timeout=5).read().decode()
-        ids = re.findall(r'class="control"><b>(\d{2})</b>', page)
-        self.assertEqual(ids, [f"{i:02d}" for i in range(1, 28)])
-        self.assertIn("Application security checklist", page)
-        self.assertIn("Fix safe issues and rescan", page)
         self.assertIn("What each review does", page)
+        self.assertIn("Recommendations", page)
+        self.assertIn("renderRecommendations", page)
         self.assertEqual(page.count('id="path"'), 1)
         self.assertNotIn('id="checkPath"', page)
         self.assertIn("VibeSecOps", page)
         self.assertNotIn("BIFROSTSEC", page)
-        self.assertLess(page.index('<details class="check-details">'),
-                        page.index('class="control"><b>01</b>'))
+        self.assertNotIn("QA", page)
+        self.assertNotIn("Security checklist", page)
 
     def test_project_icon_is_served_as_svg(self):
         with urlopen(self.base + "/favicon.svg", timeout=5) as response:
             icon = response.read().decode()
             self.assertEqual(response.headers["Content-Type"], "image/svg+xml")
-        self.assertIn("viewBox=\"0 0 40 44\"", icon)
+        self.assertIn("viewBox=\"0 0 40 40\"", icon)
         self.assertIn("#315d7b", icon)
 
     def test_source_scan_returns_json(self):
@@ -69,6 +66,13 @@ class GuiTests(unittest.TestCase):
             report = json.load(response)
         self.assertEqual(report["kind"], "source")
         self.assertGreater(report["coverage"]["files_scanned"], 0)
+
+    def test_recommendation_review_returns_control_statuses(self):
+        with self.post({"mode": "checklist", "directory": "examples/sample_app"}) as response:
+            report = json.load(response)
+        self.assertEqual(report["kind"], "27_point_security_checklist")
+        self.assertEqual(len(report["controls"]), 27)
+        self.assertIn("not_verified", {item["status"] for item in report["controls"]})
 
     def test_remote_web_url_is_rejected(self):
         with self.assertRaises(HTTPError) as caught:
@@ -102,7 +106,7 @@ class GuiTests(unittest.TestCase):
             self.assertEqual(response.headers["X-VibeSecOps-Fixes"], "1")
         with ZipFile(BytesIO(archive_bytes)) as archive:
             fixed = archive.read("app.py").decode()
-            report = json.loads(archive.read("VIBESECOPS_QA_FIX_REPORT.json"))
+            report = json.loads(archive.read("VIBESECOPS_REVIEW_REPORT.json"))
         self.assertIn("debug=False", fixed)
         self.assertEqual(report["before"]["summary"]["high"], 1)
         self.assertEqual(report["after"]["summary"]["high"], 1)
