@@ -191,7 +191,7 @@ class Handler(BaseHTTPRequestHandler):
                 after_report = json.loads(after.stdout)
                 fix_count = len(applied)
                 remaining_count = len(after_report.get("findings", []))
-                manifest = {"kind": "bifrostsec_qa_fix_report", "safe_fixes_applied": applied,
+                manifest = {"kind": "vibesecops_qa_fix_report", "safe_fixes_applied": applied,
                             "before": before_report, "after": after_report,
                             "note": "Only exact low-ambiguity replacements were applied. Review every change; remaining findings need manual work."}
                 archive = BytesIO()
@@ -200,7 +200,7 @@ class Handler(BaseHTTPRequestHandler):
                         path = root.joinpath(*relative.parts)
                         if path.is_file():
                             package.write(path, relative.as_posix())
-                    package.writestr("BIFROSTSEC_QA_FIX_REPORT.json", json.dumps(manifest, indent=2))
+                    package.writestr("VIBESECOPS_QA_FIX_REPORT.json", json.dumps(manifest, indent=2))
             body = archive.getvalue(); status = 200
         except Exception as error:
             body = json.dumps({"error": str(error)}).encode(); status = 400
@@ -208,8 +208,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", "application/zip" if status == 200 else "application/json; charset=utf-8")
         if status == 200:
             self.send_header("Content-Disposition", "attachment; filename=VibeSecOps-fixed-copy.zip")
-            self.send_header("X-Bifrost-Fixes", str(fix_count))
-            self.send_header("X-Bifrost-Remaining", str(remaining_count))
+            self.send_header("X-VibeSecOps-Fixes", str(fix_count))
+            self.send_header("X-VibeSecOps-Remaining", str(remaining_count))
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
         self.end_headers(); self.wfile.write(body)
@@ -219,7 +219,7 @@ class Handler(BaseHTTPRequestHandler):
 
 def main():
     server = ThreadingHTTPServer(("127.0.0.1", 8765), Handler)
-    print("BifrostSec GUI: http://127.0.0.1:8765", flush=True)
+    print("VibeSecOps Security QA: http://127.0.0.1:8765", flush=True)
     webbrowser.open("http://127.0.0.1:8765")
     try: server.serve_forever()
     except KeyboardInterrupt: pass
