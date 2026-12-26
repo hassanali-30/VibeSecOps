@@ -1,7 +1,0 @@
-<article class="finding-card">
-    <div class="finding-head"><strong>@Finding.Rule.Replace('_',' ')</strong><span class="severity @Finding.Severity">@Finding.Severity</span></div>
-    <p>@Finding.Message</p>
-    @if (!string.IsNullOrWhiteSpace(Finding.Recommendation)) { <p class="recommendation-text">@Finding.Recommendation</p> }
-    @if (!string.IsNullOrWhiteSpace(Finding.Location) && Finding.Location != ".") { <small class="finding-location">@Finding.Location@(Finding.Line > 0 ? $":{Finding.Line}" : "")</small> }
-</article>
-@code { [Parameter, EditorRequired] public ReviewFinding Finding { get; set; } = new(); }

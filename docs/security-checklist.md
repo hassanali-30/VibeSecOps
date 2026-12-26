@@ -2,7 +2,7 @@
 
 The control names and order below are based on the 27-point checklist provided by the project owner. VibeSecOps tracks every control. Automated findings are review signals, not proof of a vulnerability; absence of a finding never means a control passed.
 
-The command-line scanner is Rust. The local browser interface is a .NET 8 Blazor app that calls the Rust service on loopback.
+The browser interface is generated and served directly by the local Rust process.
 
 | # | Control | What to verify | VibeSecOps evidence |
 |---:|---|---|---|

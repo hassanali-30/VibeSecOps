@@ -9,11 +9,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: '8.0.x'
       - uses: dtolnay/rust-toolchain@stable
-      - run: dotnet build frontend/VibeSecOps.Web/VibeSecOps.Web.csproj --configuration Release
       - run: cargo test
       - run: cargo build --release
       - run: cargo build --example demo_web
@@ -31,4 +27,4 @@ jobs:
           done
           test "$ready" = 1
           grep -q 'Review the app before it ships' /tmp/vibesecops-page.html
-          curl --fail --silent -X POST http://127.0.0.1:8767/scan -H 'Content-Type: application/json' -d '{"mode":"source","directory":"examples/sample_app"}' | grep -q '"kind":"source"'
+          curl --fail --silent -X POST http://127.0.0.1:8765/scan -H 'Content-Type: application/json' -d '{"mode":"source","directory":"examples/sample_app"}' | grep -q '"kind":"source"'

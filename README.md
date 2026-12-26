@@ -1,12 +1,12 @@
 # VibeSecOps
 
-VibeSecOps reviews application source, local website headers, and Git history, then turns findings into recommendations across 27 security controls. The scanner and command-line tools are written in Rust. The local browser interface is a .NET 8 Blazor app that calls the Rust service on loopback.
+VibeSecOps is a local application security review tool written in Rust. The command-line tools, scanner, local HTTP service, and browser interface are implemented in Rust. The service renders the interface locally and handles scans, uploads, recommendations, and safe-copy downloads.
 
 The source review uses bounded static checks and does not run the target application. Findings are review signals, not proof of exploitability. A clean scan does not verify runtime behavior or manual controls.
 
 ## Requirements
 
-Install the Rust toolchain with `rustup` and the .NET 8 SDK. Make sure `cargo` and `dotnet` are on your PATH.
+Install the Rust toolchain with `rustup` and make sure `cargo` is on your PATH. Only the Rust toolchain is needed to run VibeSecOps. Python files under `examples/sample_app` are sample inputs for demonstrating scans against Python projects.
 
 ## Start the interface
 
@@ -16,7 +16,7 @@ From the repository folder:
 cargo run -- gui
 ```
 
-The command starts the local Rust service and the .NET interface. Open `http://127.0.0.1:8765`. The interface only binds to loopback. Folder paths are scanned on the same computer. Selected files can be reviewed or used to create a separate ZIP with supported safe corrections; the original files are not changed.
+Open `http://127.0.0.1:8765`. The interface and review service bind to loopback. Folder paths are scanned on this computer. Selected files can be reviewed or used to create a separate ZIP with supported safe corrections; the original files are not changed.
 
 ## CLI examples
 
@@ -36,7 +36,6 @@ Reports are JSON by default. Source, web, and history commands also support `--f
 ```sh
 cargo test
 cargo build --release
-dotnet build frontend/VibeSecOps.Web/VibeSecOps.Web.csproj
 ```
 
 ## Scope and privacy
@@ -45,4 +44,4 @@ The source scanner supports common source and configuration extensions, skips co
 
 ## Project credit
 
-Designed and built by Hassan Ali.
+Designed and created by Hassan Ali.
