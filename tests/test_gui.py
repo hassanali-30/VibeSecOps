@@ -49,8 +49,20 @@ class GuiTests(unittest.TestCase):
         self.assertEqual(ids, [f"{i:02d}" for i in range(1, 28)])
         self.assertIn("Application security checklist", page)
         self.assertIn("Fix safe issues and rescan", page)
+        self.assertIn("What each review does", page)
+        self.assertEqual(page.count('id="path"'), 1)
+        self.assertNotIn('id="checkPath"', page)
+        self.assertIn("VibeSecOps", page)
+        self.assertNotIn("BIFROSTSEC", page)
         self.assertLess(page.index('<details class="check-details">'),
                         page.index('class="control"><b>01</b>'))
+
+    def test_project_icon_is_served_as_svg(self):
+        with urlopen(self.base + "/favicon.svg", timeout=5) as response:
+            icon = response.read().decode()
+            self.assertEqual(response.headers["Content-Type"], "image/svg+xml")
+        self.assertIn("viewBox=\"0 0 40 44\"", icon)
+        self.assertIn("#315d7b", icon)
 
     def test_source_scan_returns_json(self):
         with self.post({"mode": "source", "directory": "examples/sample_app"}) as response:
