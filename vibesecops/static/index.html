@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="light">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <title>VibeSecOps | Security QA</title>
   <style>
     :root {
@@ -34,7 +35,8 @@
     .app { min-height: 100vh; display: grid; grid-template-columns: 232px minmax(0, 1fr); }
     .sidebar { display: flex; flex-direction: column; min-height: 100vh; padding: 22px 14px; color: var(--ink); background: var(--nav); border-right: 1px solid var(--line); }
     .brand { display: flex; align-items: center; gap: 11px; padding: 0 9px 25px; border-bottom: 1px solid #e3e8ec; }
-    .brand-mark { display: grid; place-items: center; width: 31px; height: 31px; border: 1px solid #b8c7d1; border-radius: 5px; color: #315d7b; font-size: 10px; font-weight: 750; letter-spacing: -.04em; }
+    .brand-mark { display: grid; place-items: center; flex: 0 0 32px; width: 32px; height: 36px; color: #315d7b; }
+    .brand-mark img { display: block; width: 31px; height: 35px; }
     .brand-name { font-size: 15px; font-weight: 700; letter-spacing: -.025em; }
     .brand-sub { display: block; margin-top: 1px; color: var(--nav-muted); font-size: 11px; letter-spacing: 0; font-weight: 400; }
     .nav-label { padding: 23px 10px 8px; color: #7b8790; font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
@@ -58,6 +60,15 @@
     h1 { margin: 0; font-size: 25px; line-height: 1.2; font-weight: 650; letter-spacing: -.025em; }
     .lead { max-width: 690px; margin: 7px 0 0; color: var(--muted); font-size: 13px; }
     .heading-meta { color: var(--muted); font-size: 11px; white-space: nowrap; }
+    .purpose { margin-bottom: 15px; padding: 15px 17px; }
+    .purpose-head { display: flex; justify-content: space-between; gap: 14px; align-items: baseline; margin-bottom: 11px; }
+    .purpose-head h2 { margin: 0; font-size: 12px; font-weight: 700; }
+    .purpose-head p { margin: 0; color: var(--muted); font-size: 10px; }
+    .purpose-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 9px; }
+    .purpose-item { padding: 9px 10px; background: #f8f9fa; border: 1px solid #e8ecef; border-radius: 5px; }
+    .purpose-item strong { display: block; margin-bottom: 2px; color: #304657; font-size: 10px; }
+    .purpose-item span { display: block; color: var(--muted); font-size: 10px; }
+    .purpose-fix { margin: 9px 0 0; color: #536571; font-size: 10px; }
     .section-title { margin: 0 0 10px; font-size: 12px; font-weight: 700; letter-spacing: .025em; }
     .work-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(310px, .85fr); gap: 14px; align-items: start; }
     .panel { min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
@@ -132,14 +143,14 @@
     .spin { display: inline-block; width: 12px; height: 12px; border: 2px solid #bfdfdc; border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; vertical-align: -2px; }
     @keyframes spin { to { transform: rotate(360deg); } }
     @media (max-width: 900px) { .app { grid-template-columns: 190px minmax(0,1fr); } .work-grid { grid-template-columns: 1fr; } }
-    @media (max-width: 650px) { .app { display: block; } .sidebar { min-height: auto; padding: 12px; } .brand { padding: 0 4px 12px; } .sidebar .nav-label, .side-note { display: none; } .nav { display: flex; gap: 4px; padding-top: 10px; overflow-x: auto; } .nav a { padding: 7px 9px; white-space: nowrap; font-size: 11px; } .nav-icon { display: none; } .topbar { height: 46px; padding: 0 16px; } .content { padding: 22px 14px 34px; } .page-heading { align-items: flex-start; flex-direction: column; gap: 5px; margin-bottom: 17px; } h1 { font-size: 22px; } .heading-meta { white-space: normal; } .panel-head, .panel-body { padding-left: 13px; padding-right: 13px; } .path-row { flex-direction: column; } .source-actions { flex-wrap: wrap; } .metric-grid { gap: 6px; } .metric { padding: 9px; } .metric-value { font-size: 15px; } .control { grid-template-columns: 23px minmax(90px,1fr) 80px; } .control small { grid-column: 2 / -1; } .check-toolbar { flex-wrap: wrap; justify-content: flex-end; } }
+    @media (max-width: 650px) { .app { display: block; } .sidebar { min-height: auto; padding: 12px; } .brand { padding: 0 4px 12px; } .sidebar .nav-label, .side-note { display: none; } .nav { display: flex; gap: 4px; padding-top: 10px; overflow-x: auto; } .nav a { padding: 7px 9px; white-space: nowrap; font-size: 11px; } .nav-icon { display: none; } .topbar { height: 46px; padding: 0 16px; } .content { padding: 22px 14px 34px; } .page-heading { align-items: flex-start; flex-direction: column; gap: 5px; margin-bottom: 17px; } h1 { font-size: 22px; } .heading-meta { white-space: normal; } .purpose-head { display: block; } .purpose-head p { margin-top: 3px; } .purpose-grid { grid-template-columns: 1fr; } .panel-head, .panel-body { padding-left: 13px; padding-right: 13px; } .path-row { flex-direction: column; } .source-actions { flex-wrap: wrap; } .metric-grid { gap: 6px; } .metric { padding: 9px; } .metric-value { font-size: 15px; } .control { grid-template-columns: 23px minmax(90px,1fr) 80px; } .control small { grid-column: 2 / -1; } .check-toolbar { flex-wrap: wrap; justify-content: flex-end; } }
   </style>
 </head>
 <body>
   <div class="app">
     <aside class="sidebar" aria-label="Main navigation">
       <div class="brand">
-        <div class="brand-mark" aria-hidden="true">VS</div>
+        <div class="brand-mark" aria-hidden="true"><img src="/favicon.svg" alt=""></div>
         <div class="brand-name">VibeSecOps<span class="brand-sub">Security QA</span></div>
       </div>
       <div class="nav-label">Workspace</div>
@@ -158,13 +169,23 @@
       </header>
       <main class="content">
         <div class="page-heading">
-          <div><h1>Application QA</h1><p class="lead">Review source code and local website headers, then create a separate copy with supported safe fixes applied.</p></div>
+          <div><h1>Application QA</h1><p class="lead">Use one project selection for code review, the 27-control checklist, and a safe fix-and-rescan copy.</p></div>
           <div class="heading-meta">Static source review · Local website checks</div>
         </div>
 
+        <section class="panel purpose" aria-labelledby="purpose-heading">
+          <div class="purpose-head"><h2 id="purpose-heading">What each review does</h2><p>These checks answer different questions about the same application.</p></div>
+          <div class="purpose-grid">
+            <div class="purpose-item"><strong>Source scan</strong><span>Reads code and configuration for known risky patterns. It does not run your app.</span></div>
+            <div class="purpose-item"><strong>Website headers</strong><span>Sends one read-only request to a running local site and checks its response headers.</span></div>
+            <div class="purpose-item"><strong>27-control checklist</strong><span>Maps scan evidence to controls. Anything needing runtime or human proof stays unverified.</span></div>
+          </div>
+          <p class="purpose-fix"><strong>Fix and verify:</strong> applies only supported safe edits to a copy, then runs the source scan again.</p>
+        </section>
+
         <div class="work-grid">
           <section class="panel" id="source" aria-labelledby="source-heading">
-            <div class="panel-head"><div><h2 id="source-heading">Source code review</h2><p>Choose your project folder or add specific source files.</p></div><span class="step-label">01 / Source</span></div>
+            <div class="panel-head"><div><h2 id="source-heading">Project under review</h2><p>Select the app once. Use it for source QA, fixes, and the security checklist.</p></div><span class="step-label">01 / Project</span></div>
             <div class="panel-body">
               <label class="label" for="path">Project folder path</label>
               <div class="path-row"><input class="input" id="path" placeholder="C:\Projects\my-app or /home/me/my-app" autocomplete="off"><button class="button button-primary" type="button" onclick="runSource()">Run source QA</button></div>
@@ -189,8 +210,8 @@
         </div>
 
         <section class="panel check-panel" id="checklist" aria-labelledby="checklist-heading">
-          <div class="panel-head"><div><h2 id="checklist-heading">Application security checklist</h2><p>27 controls with evidence-based status. Items without evidence stay unverified.</p></div><div class="check-toolbar"><select class="select" id="history" aria-label="Git history scan"><option value="">Skip Git history</option><option value="yes">Include recent Git history</option></select><button class="button button-secondary" type="button" onclick="runChecklist()">Run checklist review</button></div></div>
-          <div class="panel-body" style="padding-bottom:0"><label class="label" for="checkPath">Project folder for checklist review</label><div class="path-row"><input class="input" id="checkPath" placeholder="Enter the project folder path"><button class="button button-secondary" type="button" onclick="runChecklistSelection()">Use selected files</button></div><div id="checkOut" class="result" aria-live="polite"></div></div>
+          <div class="panel-head"><div><h2 id="checklist-heading">Application security checklist</h2><p>Reviews the same project selected above. It does not repeat the source scan as a checklist pass.</p></div><div class="check-toolbar"><select class="select" id="history" aria-label="Git history scan"><option value="">Skip Git history</option><option value="yes">Include recent Git history</option></select><button class="button button-secondary" type="button" onclick="runChecklist()">Run checklist review</button></div></div>
+          <div class="panel-body" style="padding-bottom:0"><p class="hint" style="margin-top:0">Automated findings are mapped to relevant controls. Login flows, authorization, payment logic, and other runtime behavior need separate evidence.</p><div id="checkOut" class="result" aria-live="polite"></div></div>
           <details class="check-details"><summary>View the 27 control statuses and verification guidance</summary><div id="controlList" class="controls">__CONTROL_ROWS__</div></details>
         </section>
 
@@ -284,11 +305,10 @@
     function runWeb() { scanPath('web', 'webOut', {url:document.getElementById('url').value}); }
     function runChecklist() {
       const history = document.getElementById('history').value === 'yes';
-      const directory = document.getElementById('checkPath').value;
+      const directory = document.getElementById('path').value;
       if (directory.trim()) scanPath('checklist', 'checkOut', {directory, history});
       else scanSelection('checklist', 'checkOut', history);
     }
-    function runChecklistSelection() { scanSelection('checklist', 'checkOut', document.getElementById('history').value === 'yes'); }
   </script>
 </body>
 </html>
