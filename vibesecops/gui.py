@@ -19,6 +19,15 @@ PAGE = (Path(__file__).with_name("static") / "index.html").read_text(encoding="u
 
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
+        if self.path == "/favicon.svg":
+            data = (Path(__file__).with_name("static") / "icon.svg").read_bytes()
+            self.send_response(200)
+            self.send_header("Content-Type", "image/svg+xml")
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Cache-Control", "public, max-age=86400")
+            self.end_headers()
+            self.wfile.write(data)
+            return
         if self.path not in ("/", "/index.html"):
             self.send_error(404); return
         controls = [{"id": c.id, "title": c.title, "verification": c.verification} for c in CONTROLS]
