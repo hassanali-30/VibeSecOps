@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="light">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-  <title>VibeSecOps | Security QA</title>
+  <title>VibeSecOps | Security review</title>
   <style>
     :root {
       color-scheme: light;
@@ -35,8 +35,8 @@
     .app { min-height: 100vh; display: grid; grid-template-columns: 232px minmax(0, 1fr); }
     .sidebar { display: flex; flex-direction: column; min-height: 100vh; padding: 22px 14px; color: var(--ink); background: var(--nav); border-right: 1px solid var(--line); }
     .brand { display: flex; align-items: center; gap: 11px; padding: 0 9px 25px; border-bottom: 1px solid #e3e8ec; }
-    .brand-mark { display: grid; place-items: center; flex: 0 0 32px; width: 32px; height: 36px; color: #315d7b; }
-    .brand-mark img { display: block; width: 31px; height: 35px; }
+    .brand-mark { display: grid; place-items: center; flex: 0 0 34px; width: 34px; height: 34px; overflow: hidden; color: #315d7b; }
+    .brand-mark img { display: block; width: 34px; height: 34px; }
     .brand-name { font-size: 15px; font-weight: 700; letter-spacing: -.025em; }
     .brand-sub { display: block; margin-top: 1px; color: var(--nav-muted); font-size: 11px; letter-spacing: 0; font-weight: 400; }
     .nav-label { padding: 23px 10px 8px; color: #7b8790; font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
@@ -69,6 +69,15 @@
     .purpose-item strong { display: block; margin-bottom: 2px; color: #304657; font-size: 10px; }
     .purpose-item span { display: block; color: var(--muted); font-size: 10px; }
     .purpose-fix { margin: 9px 0 0; color: #536571; font-size: 10px; }
+    .recommendations { display: grid; gap: 9px; padding: 12px; }
+    .recommendation { padding: 11px 12px; border: 1px solid #e3e8ec; border-radius: 5px; background: #fff; }
+    .recommendation-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .recommendation h3 { margin: 0; color: #293e50; font-size: 11px; font-weight: 700; }
+    .recommendation p { margin: 6px 0 0; color: var(--muted); font-size: 10px; }
+    .recommendation ul { margin: 7px 0 0; padding-left: 17px; color: #53616d; font-size: 10px; }
+    .recommendation li + li { margin-top: 3px; }
+    .recommendation-state { color: #7c6335; font-size: 9px; font-weight: 650; }
+    .recommendation-state.attention { color: var(--danger); }
     .section-title { margin: 0 0 10px; font-size: 12px; font-weight: 700; letter-spacing: .025em; }
     .work-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(310px, .85fr); gap: 14px; align-items: start; }
     .panel { min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
@@ -151,15 +160,15 @@
     <aside class="sidebar" aria-label="Main navigation">
       <div class="brand">
         <div class="brand-mark" aria-hidden="true"><img src="/favicon.svg" alt=""></div>
-        <div class="brand-name">VibeSecOps<span class="brand-sub">Security QA</span></div>
+        <div class="brand-name">VibeSecOps<span class="brand-sub">Security review</span></div>
       </div>
       <div class="nav-label">Workspace</div>
       <nav class="nav">
         <a class="active" href="#source"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 18 18"><path d="m7 4-4 5 4 5M11 4l4 5-4 5M10 3 8 15"/></svg></span>Source review</a>
         <a href="#website"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 18 18"><circle cx="9" cy="9" r="6.5"/><path d="M2.8 9h12.4M9 2.5a10 10 0 0 1 0 13M9 2.5a10 10 0 0 0 0 13"/></svg></span>Website checks</a>
-        <a href="#checklist"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 18 18"><path d="m3 5 1.5 1.5L7 4M9 5h6M3 10l1.5 1.5L7 9M9 10h6M3 15l1.5 1.5L7 14M9 15h6"/></svg></span>Security checklist</a>
+        <a href="#recommendations"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 18 18"><path d="M4 4.5h10M4 9h10M4 13.5h7"/><circle cx="2" cy="4.5" r=".7" fill="currentColor" stroke="none"/><circle cx="2" cy="9" r=".7" fill="currentColor" stroke="none"/><circle cx="2" cy="13.5" r=".7" fill="currentColor" stroke="none"/></svg></span>Recommendations</a>
       </nav>
-      <div class="side-note"><strong>Local analysis</strong>Selected files are processed by this machine. No external scan service is used.</div>
+      <div class="side-note"><strong>Designed and built by Hassan Ali</strong>Selected files are processed locally. No external scan service is used.</div>
     </aside>
 
     <div class="main">
@@ -169,32 +178,32 @@
       </header>
       <main class="content">
         <div class="page-heading">
-          <div><h1>Application QA</h1><p class="lead">Use one project selection for code review, the 27-control checklist, and a safe fix-and-rescan copy.</p></div>
+          <div><h1>Application security review</h1><p class="lead">Review source code, check a running local website, and get practical next steps for the same project.</p></div>
           <div class="heading-meta">Static source review · Local website checks</div>
         </div>
 
         <section class="panel purpose" aria-labelledby="purpose-heading">
-          <div class="purpose-head"><h2 id="purpose-heading">What each review does</h2><p>These checks answer different questions about the same application.</p></div>
+          <div class="purpose-head"><h2 id="purpose-heading">What each review does</h2><p>Each review examines a different part of the same application.</p></div>
           <div class="purpose-grid">
-            <div class="purpose-item"><strong>Source scan</strong><span>Reads code and configuration for known risky patterns. It does not run your app.</span></div>
-            <div class="purpose-item"><strong>Website headers</strong><span>Sends one read-only request to a running local site and checks its response headers.</span></div>
-            <div class="purpose-item"><strong>27-control checklist</strong><span>Maps scan evidence to controls. Anything needing runtime or human proof stays unverified.</span></div>
+            <div class="purpose-item"><strong>Source review</strong><span>Reads code and configuration for known risky patterns. It does not run your app.</span></div>
+            <div class="purpose-item"><strong>Website review</strong><span>Sends one read-only request to a running local site and checks its response headers.</span></div>
+            <div class="purpose-item"><strong>Recommendations</strong><span>Groups detected issues and manual checks into practical next steps.</span></div>
           </div>
-          <p class="purpose-fix"><strong>Fix and verify:</strong> applies only supported safe edits to a copy, then runs the source scan again.</p>
+          <p class="purpose-fix"><strong>Fix and verify:</strong> applies supported safe edits to a copy, then checks that copy again.</p>
         </section>
 
         <div class="work-grid">
           <section class="panel" id="source" aria-labelledby="source-heading">
-            <div class="panel-head"><div><h2 id="source-heading">Project under review</h2><p>Select the app once. Use it for source QA, fixes, and the security checklist.</p></div><span class="step-label">01 / Project</span></div>
+            <div class="panel-head"><div><h2 id="source-heading">Project under review</h2><p>Select the app once. Use it for source review, recommendations, and safe fixes.</p></div><span class="step-label">01 / Project</span></div>
             <div class="panel-body">
               <label class="label" for="path">Project folder path</label>
-              <div class="path-row"><input class="input" id="path" placeholder="C:\Projects\my-app or /home/me/my-app" autocomplete="off"><button class="button button-primary" type="button" onclick="runSource()">Run source QA</button></div>
+              <div class="path-row"><input class="input" id="path" placeholder="C:\Projects\my-app or /home/me/my-app" autocomplete="off"><button class="button button-primary" type="button" onclick="runSource()">Run source review</button></div>
               <div class="divider">or choose files from this computer</div>
               <input id="folderInput" type="file" webkitdirectory directory multiple hidden onchange="selectFiles(this)">
               <input id="filesInput" type="file" multiple hidden onchange="selectFiles(this)">
               <div class="upload-actions"><button class="button button-secondary" type="button" onclick="document.getElementById('folderInput').click()">Choose project folder</button><button class="button button-secondary" type="button" onclick="document.getElementById('filesInput').click()">Choose files</button></div>
               <div id="pickerNote" class="upload-info" aria-live="polite">No files selected.</div>
-              <div class="source-actions"><button id="scanUploadButton" class="button button-primary" type="button" onclick="runSelectedScan()" disabled>Run QA on selection</button><button id="fixButton" class="button button-quiet" type="button" onclick="runFix()" disabled>Fix safe issues and rescan</button></div>
+              <div class="source-actions"><button id="scanUploadButton" class="button button-primary" type="button" onclick="runSelectedScan()" disabled>Review selected files</button><button id="fixButton" class="button button-quiet" type="button" onclick="runFix()" disabled>Apply safe fixes and recheck</button></div>
               <p class="hint">The fixer works on a temporary copy and downloads the result. Your originals are not changed.</p>
               <div id="sourceOut" class="result" aria-live="polite"></div>
             </div>
@@ -209,10 +218,9 @@
           </section>
         </div>
 
-        <section class="panel check-panel" id="checklist" aria-labelledby="checklist-heading">
-          <div class="panel-head"><div><h2 id="checklist-heading">Application security checklist</h2><p>Reviews the same project selected above. It does not repeat the source scan as a checklist pass.</p></div><div class="check-toolbar"><select class="select" id="history" aria-label="Git history scan"><option value="">Skip Git history</option><option value="yes">Include recent Git history</option></select><button class="button button-secondary" type="button" onclick="runChecklist()">Run checklist review</button></div></div>
-          <div class="panel-body" style="padding-bottom:0"><p class="hint" style="margin-top:0">Automated findings are mapped to relevant controls. Login flows, authorization, payment logic, and other runtime behavior need separate evidence.</p><div id="checkOut" class="result" aria-live="polite"></div></div>
-          <details class="check-details"><summary>View the 27 control statuses and verification guidance</summary><div id="controlList" class="controls">__CONTROL_ROWS__</div></details>
+        <section class="panel check-panel" id="recommendations" aria-labelledby="recommendations-heading">
+          <div class="panel-head"><div><h2 id="recommendations-heading">Recommendations</h2><p>Actionable next steps from source findings and controls that still need verification.</p></div><div class="check-toolbar"><select class="select" id="history" aria-label="Git history scan"><option value="">Skip Git history</option><option value="yes">Include recent Git history</option></select><button class="button button-secondary" type="button" onclick="runRecommendations()">Review project and recommend</button></div></div>
+          <div class="panel-body" style="padding-bottom:0"><p class="hint" style="margin-top:0">This uses the project selected above. It does not mark runtime controls as passed when they have not been tested.</p><div id="recommendationOut" class="result" aria-live="polite"></div></div>
         </section>
 
         <div class="page-foot">Review results are signals for an engineer. They do not certify an application or replace authorized functional testing.</div>
@@ -234,7 +242,35 @@
       out.className = 'result show';
       out.innerHTML = `<div class="result-message"><span class="spin" aria-hidden="true"></span> &nbsp;${esc(title)}</div>`;
     }
+    function renderRecommendations(out, report) {
+      const controls = report.controls || [];
+      const open = controls.filter(item => ['attention_required', 'manual_fail', 'not_verified'].includes(item.status));
+      const flagged = open.filter(item => ['attention_required', 'manual_fail'].includes(item.status));
+      const manual = open.filter(item => item.status === 'not_verified');
+      const groups = [
+        {title:'Identity and session safety', ids:[1, 9, 15], action:'Use authorized test accounts to verify sign-in, admin roles, access to other users’ records, and short-lived reset links.'},
+        {title:'Input and browser protection', ids:[6, 7, 11, 13, 14], action:'Check server-side validation, safe output rendering, allowed origins, session cookie flags, and CSRF protection on state-changing requests.'},
+        {title:'Data and secret handling', ids:[2, 3, 20, 23, 24, 25], action:'Confirm secrets stay server-side, database access is restricted, public folders contain no private files, and exposed credentials are rotated.'},
+        {title:'Abuse monitoring and limits', ids:[8, 10], action:'Review suspicious-login logging, alerting, and rate limits for sign-in and reset endpoints.'},
+        {title:'Uploads and external transactions', ids:[16, 17, 18], action:'Test upload restrictions, server-side price calculations, and signed, replay-resistant webhook handling.'},
+        {title:'Deployment and maintenance', ids:[4, 12, 19, 21, 22, 26, 27], action:'Check HTTPS, response headers, production debug settings, dependency health, and an authorized staging review.'}
+      ];
+      const cards = groups.map(group => {
+        const related = controls.filter(item => group.ids.includes(item.id));
+        const active = related.filter(item => open.includes(item));
+        if (!active.length) return '';
+        const issues = active.filter(item => ['attention_required', 'manual_fail'].includes(item.status));
+        const recommendations = [...new Set(issues.flatMap(item => (item.findings || []).map(f => f.recommendation).filter(Boolean)))];
+        if (!recommendations.length) recommendations.push(group.action);
+        const state = issues.length ? `${issues.length} finding${issues.length === 1 ? '' : 's'} to address` : `${active.length} control${active.length === 1 ? '' : 's'} to verify`;
+        return `<article class="recommendation"><div class="recommendation-top"><h3>${esc(group.title)}</h3><span class="recommendation-state ${issues.length ? 'attention' : ''}">${esc(state)}</span></div><ul>${recommendations.map(text => `<li>${esc(text)}</li>`).join('')}</ul></article>`;
+      }).join('');
+      const counts = `<div class="metric-grid"><div class="metric"><div class="metric-name">Findings to address</div><div class="metric-value">${flagged.length}</div><div class="metric-note">Mapped to controls</div></div><div class="metric"><div class="metric-name">Controls to verify</div><div class="metric-value">${manual.length}</div><div class="metric-note">Need runtime or reviewer evidence</div></div><div class="metric"><div class="metric-name">Controls tracked</div><div class="metric-value">${controls.length}</div><div class="metric-note">Included in this review</div></div></div>`;
+      out.className = 'result show';
+      out.innerHTML = `<div class="result-head"><strong>Recommended next steps</strong><span>Based on this project review</span></div>${counts}<div class="recommendations">${cards || '<div class="status-note good">No open recommendations from the available evidence.</div>'}</div>`;
+    }
     function render(out, report) {
+      if (Array.isArray(report.controls)) { renderRecommendations(out, report); return; }
       const findings = report.findings || [];
       const coverage = report.coverage || {};
       if (findings.some(item => item.rule === 'NO_SUPPORTED_FILES')) {
@@ -254,11 +290,7 @@
         return `<div class="finding"><div class="finding-title">${esc(item.rule || 'Review item')}</div><span class="severity severity-${esc(severity)}">${esc(severity)}</span><div class="finding-desc">${esc(item.message || item.recommendation || '')}${item.recommendation ? `<br>${esc(item.recommendation)}` : ''}</div>${loc ? `<div class="finding-location">${esc(loc)}</div>` : ''}</div>`;
       }).join('');
       out.className = 'result show';
-      out.innerHTML = `<div class="result-head"><strong>${esc(report.kind === '27_point_security_checklist' ? 'Checklist review' : 'Source QA report')}</strong><span>${esc(report.kind || 'source')}</span></div>${cards}${findings.length ? `<div class="result-body">${rows}</div>` : '<div class="result-message"><div class="status-note good">No scanner findings in the files that were scanned. Manual controls remain unverified unless evidence was provided.</div></div>'}`;
-      if (report.controls) {
-        document.getElementById('controlList').innerHTML = report.controls.map(c => `<div class="control"><b>${String(c.id).padStart(2, '0')}</b><strong>${esc(c.title)}</strong><em>${esc(String(c.status).replaceAll('_', ' '))}</em><small>${esc(c.verification)}</small></div>`).join('');
-        document.querySelector('.check-details').open = true;
-      }
+      out.innerHTML = `<div class="result-head"><strong>Source review results</strong><span>Project analysis</span></div>${cards}${findings.length ? `<div class="result-body">${rows}</div>` : '<div class="result-message"><div class="status-note good">No source findings were detected in the files scanned. This does not verify runtime controls.</div></div>'}`;
     }
     async function scanPath(mode, outputId, payload) {
       const out = document.getElementById(outputId);
@@ -289,7 +321,7 @@
     async function runFix() {
       const out = document.getElementById('sourceOut');
       if (!selectedFiles.length) { out.className = 'result show'; out.innerHTML = '<div class="result-message"><div class="status-note warn">Choose a project folder or files before creating a fixed copy.</div></div>'; return; }
-      showLoading(out, 'Running source QA, applying supported safe fixes, and rescanning the copy…');
+      showLoading(out, 'Applying supported safe fixes to a copy and checking the copy again…');
       try {
         const form = new FormData(); selectedFiles.forEach(file => form.append('files', file, file.webkitRelativePath || file.name));
         const response = await fetch('/fix-upload', {method:'POST', body:form});
@@ -297,17 +329,17 @@
         const blob = await response.blob(); const url = URL.createObjectURL(blob); const link = document.createElement('a');
         link.href = url; link.download = 'VibeSecOps-reviewed-copy.zip'; link.click(); URL.revokeObjectURL(url);
         const fixes = response.headers.get('X-VibeSecOps-Fixes') || '0'; const remaining = response.headers.get('X-VibeSecOps-Remaining') || '0';
-        out.className = 'result show'; out.innerHTML = `<div class="result-message"><div class="status-note ${Number(remaining) ? 'warn' : 'good'}"><strong>Reviewed copy downloaded.</strong><br>${esc(fixes)} safe correction${Number(fixes) === 1 ? '' : 's'} applied · ${esc(remaining)} finding${Number(remaining) === 1 ? '' : 's'} remain. Open <b>VIBESECOPS_QA_FIX_REPORT.json</b> in the ZIP to compare the scans.</div></div>`;
+        out.className = 'result show'; out.innerHTML = `<div class="result-message"><div class="status-note ${Number(remaining) ? 'warn' : 'good'}"><strong>Reviewed copy downloaded.</strong><br>${esc(fixes)} safe correction${Number(fixes) === 1 ? '' : 's'} applied · ${esc(remaining)} finding${Number(remaining) === 1 ? '' : 's'} remain. Open <b>VIBESECOPS_REVIEW_REPORT.json</b> in the ZIP to compare the scans.</div></div>`;
       } catch (error) { out.className = 'result show'; out.innerHTML = `<div class="result-message"><div class="status-note error">${esc(error.message)}</div></div>`; }
     }
     function runSource() { scanPath('source', 'sourceOut', {directory:document.getElementById('path').value}); }
     function runSelectedScan() { scanSelection('source', 'sourceOut'); }
     function runWeb() { scanPath('web', 'webOut', {url:document.getElementById('url').value}); }
-    function runChecklist() {
+    function runRecommendations() {
       const history = document.getElementById('history').value === 'yes';
       const directory = document.getElementById('path').value;
-      if (directory.trim()) scanPath('checklist', 'checkOut', {directory, history});
-      else scanSelection('checklist', 'checkOut', history);
+      if (directory.trim()) scanPath('checklist', 'recommendationOut', {directory, history});
+      else scanSelection('checklist', 'recommendationOut', history);
     }
   </script>
 </body>
