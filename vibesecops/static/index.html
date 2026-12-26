@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>BifrostSec | Application QA</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172432;
+      --muted: #697887;
+      --line: #dce3e8;
+      --paper: #f5f7f8;
+      --surface: #fff;
+      --nav: #172631;
+      --nav-muted: #a8b5bd;
+      --accent: #087e83;
+      --accent-dark: #06676b;
+      --accent-soft: #e5f4f2;
+      --warn: #996317;
+      --warn-soft: #fff5df;
+      --danger: #a23b3b;
+      --danger-soft: #fff0ee;
+      --good: #276a4e;
+      --good-soft: #e8f5ee;
+      --radius: 8px;
+      font: 14px/1.5 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: var(--paper); }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    .app { min-height: 100vh; display: grid; grid-template-columns: 232px minmax(0, 1fr); }
+    .sidebar { display: flex; flex-direction: column; min-height: 100vh; padding: 22px 14px; color: white; background: var(--nav); }
+    .brand { display: flex; align-items: center; gap: 11px; padding: 0 9px 25px; border-bottom: 1px solid #34434d; }
+    .brand-mark { display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid #4b6f72; border-radius: 7px; color: #70d3cc; font-size: 17px; font-weight: 700; }
+    .brand-name { font-size: 13px; font-weight: 700; letter-spacing: .08em; }
+    .brand-sub { display: block; margin-top: 1px; color: var(--nav-muted); font-size: 11px; letter-spacing: 0; font-weight: 400; }
+    .nav-label { padding: 23px 10px 8px; color: #7f909a; font-size: 10px; font-weight: 700; letter-spacing: .11em; text-transform: uppercase; }
+    .nav { display: grid; gap: 4px; }
+    .nav a { display: flex; align-items: center; gap: 10px; padding: 9px 10px; color: #d4dde1; text-decoration: none; border-radius: 6px; font-size: 13px; }
+    .nav a:hover, .nav a.active { color: white; background: #283a45; }
+    .nav-icon { width: 18px; color: #91a4ad; text-align: center; font-size: 14px; }
+    .nav a.active .nav-icon { color: #75d5ce; }
+    .side-note { margin-top: auto; padding: 12px 10px 0; border-top: 1px solid #34434d; color: var(--nav-muted); font-size: 11px; }
+    .side-note strong { display: block; margin-bottom: 3px; color: #e1e8eb; font-size: 11px; }
+    .main { min-width: 0; }
+    .topbar { height: 58px; display: flex; justify-content: space-between; align-items: center; padding: 0 clamp(20px, 4vw, 54px); background: var(--surface); border-bottom: 1px solid var(--line); }
+    .crumb { color: var(--muted); font-size: 12px; }
+    .crumb strong { color: var(--ink); font-weight: 600; }
+    .local-status { display: inline-flex; align-items: center; gap: 7px; color: #426150; font-size: 11px; }
+    .local-dot { width: 7px; height: 7px; background: #3a9a65; border-radius: 50%; }
+    .content { width: min(1260px, 100%); margin: 0 auto; padding: 30px clamp(20px, 4vw, 54px) 48px; }
+    .page-heading { display: flex; justify-content: space-between; align-items: flex-end; gap: 22px; margin-bottom: 24px; }
+    h1 { margin: 0; font-size: 25px; line-height: 1.2; font-weight: 650; letter-spacing: -.025em; }
+    .lead { max-width: 690px; margin: 7px 0 0; color: var(--muted); font-size: 13px; }
+    .heading-meta { color: var(--muted); font-size: 11px; white-space: nowrap; }
+    .section-title { margin: 0 0 10px; font-size: 12px; font-weight: 700; letter-spacing: .025em; }
+    .work-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(310px, .85fr); gap: 14px; align-items: start; }
+    .panel { min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+    .panel-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 17px 18px 14px; border-bottom: 1px solid #edf0f2; }
+    .panel-head h2 { margin: 0; font-size: 14px; font-weight: 650; }
+    .panel-head p { margin: 3px 0 0; color: var(--muted); font-size: 11px; }
+    .step-label { color: #8996a0; font-size: 10px; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+    .panel-body { padding: 17px 18px 18px; }
+    .label { display: block; margin-bottom: 6px; color: #354655; font-size: 11px; font-weight: 650; }
+    .path-row { display: flex; gap: 8px; }
+    .input { min-width: 0; width: 100%; height: 37px; padding: 0 11px; color: var(--ink); background: #fff; border: 1px solid #cbd5dc; border-radius: 5px; outline: none; }
+    .input::placeholder { color: #9aa6af; }
+    .input:focus { border-color: #438f91; box-shadow: 0 0 0 3px #dff1ef; }
+    .button { display: inline-flex; justify-content: center; align-items: center; gap: 7px; min-height: 36px; padding: 0 12px; border: 1px solid transparent; border-radius: 5px; font-size: 12px; font-weight: 650; white-space: nowrap; }
+    .button-primary { color: white; background: var(--accent); }
+    .button-primary:hover { background: var(--accent-dark); }
+    .button-secondary { color: #314554; background: white; border-color: #cbd5dc; }
+    .button-secondary:hover { background: #f7f9fa; border-color: #aebbc4; }
+    .button-quiet { color: var(--accent-dark); background: var(--accent-soft); border-color: #d0e9e6; }
+    .button:disabled { opacity: .6; cursor: wait; }
+    .divider { display: flex; align-items: center; gap: 10px; margin: 14px 0; color: #929da5; font-size: 10px; text-transform: uppercase; letter-spacing: .07em; }
+    .divider::before, .divider::after { height: 1px; flex: 1; content: ""; background: #e8ecef; }
+    .upload-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .upload-info { min-height: 16px; margin-top: 8px; color: var(--muted); font-size: 11px; }
+    .source-actions { display: flex; gap: 8px; margin-top: 14px; }
+    .source-actions .button-primary { min-width: 124px; }
+    .hint { margin: 10px 0 0; color: var(--muted); font-size: 10px; }
+    .field + .field { margin-top: 14px; }
+    .check-link { margin-top: 12px; color: var(--accent-dark); font-size: 11px; text-decoration: none; }
+    .check-link:hover { text-decoration: underline; }
+    .result { display: none; margin-top: 14px; overflow: hidden; border: 1px solid var(--line); border-radius: 6px; }
+    .result.show { display: block; }
+    .result-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 12px; background: #f7f9fa; border-bottom: 1px solid var(--line); }
+    .result-head strong { font-size: 11px; }
+    .result-head span { color: var(--muted); font-size: 10px; }
+    .result-body { padding: 3px 12px; }
+    .result-message { padding: 13px 12px; color: var(--muted); font-size: 12px; }
+    .result-message strong { color: var(--ink); }
+    .metric-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin-top: 15px; }
+    .metric { padding: 11px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; }
+    .metric-name { color: var(--muted); font-size: 10px; }
+    .metric-value { margin-top: 3px; font-size: 17px; font-weight: 650; line-height: 1.2; }
+    .metric-note { margin-top: 3px; color: #84919b; font-size: 10px; }
+    .finding { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 3px 12px; padding: 11px 0; border-bottom: 1px solid #edf0f2; }
+    .finding:last-child { border-bottom: 0; }
+    .finding-title { overflow-wrap: anywhere; font-size: 11px; font-weight: 700; }
+    .finding-desc { grid-column: 1 / -1; color: var(--muted); font-size: 11px; }
+    .finding-location { color: #87939b; font: 10px/1.4 ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .severity { align-self: start; padding: 2px 6px; border-radius: 3px; font-size: 9px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; }
+    .severity-high { color: var(--danger); background: var(--danger-soft); }
+    .severity-medium { color: var(--warn); background: var(--warn-soft); }
+    .severity-low, .severity-info { color: #536d85; background: #eef3f7; }
+    .callout { padding: 12px; border: 1px solid #ead9ae; border-left: 3px solid #c89939; border-radius: 5px; background: #fffaf0; }
+    .callout strong { font-size: 11px; }
+    .callout p { margin: 4px 0 0; color: #6c6250; font-size: 11px; }
+    .status-note { padding: 11px 12px; border-radius: 5px; font-size: 11px; }
+    .status-note.good { color: var(--good); background: var(--good-soft); }
+    .status-note.warn { color: var(--warn); background: var(--warn-soft); }
+    .status-note.error { color: var(--danger); background: var(--danger-soft); }
+    .check-panel { margin-top: 15px; }
+    .check-toolbar { display: flex; align-items: center; gap: 8px; }
+    .select { min-height: 33px; padding: 0 8px; color: #435461; background: white; border: 1px solid #d3dce2; border-radius: 5px; font-size: 10px; }
+    .check-details { padding: 0 17px 14px; }
+    .check-details summary { padding: 10px 0 0; color: var(--accent-dark); font-size: 11px; font-weight: 600; cursor: pointer; }
+    .controls { margin-top: 10px; border-top: 1px solid #e7ecef; }
+    .control { display: grid; grid-template-columns: 27px minmax(125px, 1fr) 105px minmax(160px, 1.6fr); align-items: start; gap: 9px; padding: 9px 2px; border-bottom: 1px solid #edf0f2; }
+    .control b { color: #7b8b96; font: 10px ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .control strong { font-size: 10px; font-weight: 650; }
+    .control em { color: #8a6c35; font-size: 9px; font-style: normal; text-transform: uppercase; letter-spacing: .03em; }
+    .control small { color: var(--muted); font-size: 10px; }
+    .page-foot { margin-top: 18px; color: #85919a; font-size: 10px; }
+    .spin { display: inline-block; width: 12px; height: 12px; border: 2px solid #bfdfdc; border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; vertical-align: -2px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (max-width: 900px) { .app { grid-template-columns: 190px minmax(0,1fr); } .work-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 650px) { .app { display: block; } .sidebar { min-height: auto; padding: 12px; } .brand { padding: 0 4px 12px; } .sidebar .nav-label, .side-note { display: none; } .nav { display: flex; gap: 4px; padding-top: 10px; overflow-x: auto; } .nav a { padding: 7px 9px; white-space: nowrap; font-size: 11px; } .nav-icon { display: none; } .topbar { height: 46px; padding: 0 16px; } .content { padding: 22px 14px 34px; } .page-heading { align-items: flex-start; flex-direction: column; gap: 5px; margin-bottom: 17px; } h1 { font-size: 22px; } .heading-meta { white-space: normal; } .panel-head, .panel-body { padding-left: 13px; padding-right: 13px; } .path-row { flex-direction: column; } .source-actions { flex-wrap: wrap; } .metric-grid { gap: 6px; } .metric { padding: 9px; } .metric-value { font-size: 15px; } .control { grid-template-columns: 23px minmax(90px,1fr) 80px; } .control small { grid-column: 2 / -1; } .check-toolbar { flex-wrap: wrap; justify-content: flex-end; } }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" aria-label="Main navigation">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">B</div>
+        <div class="brand-name">BIFROSTSEC<span class="brand-sub">Application QA</span></div>
+      </div>
+      <div class="nav-label">Workspace</div>
+      <nav class="nav">
+        <a class="active" href="#source"><span class="nav-icon" aria-hidden="true">▦</span>Source review</a>
+        <a href="#website"><span class="nav-icon" aria-hidden="true">↗</span>Website checks</a>
+        <a href="#checklist"><span class="nav-icon" aria-hidden="true">☷</span>Security checklist</a>
+      </nav>
+      <div class="side-note"><strong>Local analysis</strong>Selected files are processed by this machine. No external scan service is used.</div>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <div class="crumb">Workspace <span aria-hidden="true">/</span> <strong>Security review</strong></div>
+        <div class="local-status"><span class="local-dot"></span>Running on this machine</div>
+      </header>
+      <main class="content">
+        <div class="page-heading">
+          <div><h1>Application QA</h1><p class="lead">Review source code and local website headers, then create a separate copy with supported safe fixes applied.</p></div>
+          <div class="heading-meta">Static source review · Local website checks</div>
+        </div>
+
+        <div class="work-grid">
+          <section class="panel" id="source" aria-labelledby="source-heading">
+            <div class="panel-head"><div><h2 id="source-heading">Source code review</h2><p>Choose your project folder or add specific source files.</p></div><span class="step-label">01 / Source</span></div>
+            <div class="panel-body">
+              <label class="label" for="path">Project folder path</label>
+              <div class="path-row"><input class="input" id="path" placeholder="C:\Projects\my-app or /home/me/my-app" autocomplete="off"><button class="button button-primary" type="button" onclick="runSource()">Run source QA</button></div>
+              <div class="divider">or choose files from this computer</div>
+              <input id="folderInput" type="file" webkitdirectory directory multiple hidden onchange="selectFiles(this)">
+              <input id="filesInput" type="file" multiple hidden onchange="selectFiles(this)">
+              <div class="upload-actions"><button class="button button-secondary" type="button" onclick="document.getElementById('folderInput').click()">Choose project folder</button><button class="button button-secondary" type="button" onclick="document.getElementById('filesInput').click()">Choose files</button></div>
+              <div id="pickerNote" class="upload-info" aria-live="polite">No files selected.</div>
+              <div class="source-actions"><button id="scanUploadButton" class="button button-primary" type="button" onclick="runSelectedScan()" disabled>Run QA on selection</button><button id="fixButton" class="button button-quiet" type="button" onclick="runFix()" disabled>Fix safe issues and rescan</button></div>
+              <p class="hint">The fixer works on a temporary copy and downloads the result. Your originals are not changed.</p>
+              <div id="sourceOut" class="result" aria-live="polite"></div>
+            </div>
+          </section>
+
+          <section class="panel" id="website" aria-labelledby="website-heading">
+            <div class="panel-head"><div><h2 id="website-heading">Website header check</h2><p>Make one read-only request to a local website.</p></div><span class="step-label">02 / Runtime</span></div>
+            <div class="panel-body">
+              <div class="field"><label class="label" for="url">Local URL</label><div class="path-row"><input class="input" id="url" value="http://127.0.0.1:8766/insecure"><button class="button button-primary" type="button" onclick="runWeb()">Check headers</button></div><p class="hint">Only loopback addresses are accepted. Redirects are not followed.</p></div>
+              <div id="webOut" class="result" aria-live="polite"></div>
+            </div>
+          </section>
+        </div>
+
+        <section class="panel check-panel" id="checklist" aria-labelledby="checklist-heading">
+          <div class="panel-head"><div><h2 id="checklist-heading">Application security checklist</h2><p>27 controls with evidence-based status. Items without evidence stay unverified.</p></div><div class="check-toolbar"><select class="select" id="history" aria-label="Git history scan"><option value="">Skip Git history</option><option value="yes">Include recent Git history</option></select><button class="button button-secondary" type="button" onclick="runChecklist()">Run checklist review</button></div></div>
+          <div class="panel-body" style="padding-bottom:0"><label class="label" for="checkPath">Project folder for checklist review</label><div class="path-row"><input class="input" id="checkPath" placeholder="Enter the project folder path"><button class="button button-secondary" type="button" onclick="runChecklistSelection()">Use selected files</button></div><div id="checkOut" class="result" aria-live="polite"></div></div>
+          <details class="check-details"><summary>View the 27 control statuses and verification guidance</summary><div id="controlList" class="controls">__CONTROL_ROWS__</div></details>
+        </section>
+
+        <div class="page-foot">Review results are signals for an engineer. They do not certify an application or replace authorized functional testing.</div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    let selectedFiles = [];
+    function selectFiles(input) {
+      selectedFiles = Array.from(input.files || []);
+      const count = selectedFiles.length;
+      document.getElementById('pickerNote').textContent = count ? `${count} file${count === 1 ? '' : 's'} selected · ${selectedFiles.slice(0, 3).map(f => f.name).join(', ')}${count > 3 ? ', …' : ''}` : 'No files selected.';
+      document.getElementById('scanUploadButton').disabled = !count;
+      document.getElementById('fixButton').disabled = !count;
+    }
+    function esc(value) { return String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+    function showLoading(out, title) {
+      out.className = 'result show';
+      out.innerHTML = `<div class="result-message"><span class="spin" aria-hidden="true"></span> &nbsp;${esc(title)}</div>`;
+    }
+    function render(out, report) {
+      const findings = report.findings || [];
+      const coverage = report.coverage || {};
+      if (findings.some(item => item.rule === 'NO_SUPPORTED_FILES')) {
+        out.className = 'result show';
+        out.innerHTML = '<div class="result-message"><div class="callout"><strong>No source files were scanned</strong><p>Choose the app folder that contains the code, or select source files directly. Supported examples include Python, JavaScript, TypeScript, Vue, Svelte, Astro, HTML and common configuration files. Dependency and build folders are skipped.</p></div></div>';
+        return;
+      }
+      const summary = report.summary || {};
+      const total = findings.length;
+      const high = (summary.high || 0) + (summary.manual_fail || 0);
+      const scanned = coverage.files_scanned ?? coverage.source?.files_scanned ?? '—';
+      const note = total ? `${total} finding${total === 1 ? '' : 's'} need review` : 'No findings in scanned files';
+      const cards = `<div class="metric-grid"><div class="metric"><div class="metric-name">Files scanned</div><div class="metric-value">${esc(scanned)}</div><div class="metric-note">Supported source files</div></div><div class="metric"><div class="metric-name">Findings</div><div class="metric-value">${esc(total)}</div><div class="metric-note">${esc(note)}</div></div><div class="metric"><div class="metric-name">High priority</div><div class="metric-value">${esc(high)}</div><div class="metric-note">Review before release</div></div></div>`;
+      const rows = findings.map(item => {
+        const severity = String(item.severity || 'info').toLowerCase();
+        const loc = item.location && item.location !== '.' ? `${item.location}${item.line ? ':' + item.line : ''}` : '';
+        return `<div class="finding"><div class="finding-title">${esc(item.rule || 'Review item')}</div><span class="severity severity-${esc(severity)}">${esc(severity)}</span><div class="finding-desc">${esc(item.message || item.recommendation || '')}${item.recommendation ? `<br>${esc(item.recommendation)}` : ''}</div>${loc ? `<div class="finding-location">${esc(loc)}</div>` : ''}</div>`;
+      }).join('');
+      out.className = 'result show';
+      out.innerHTML = `<div class="result-head"><strong>${esc(report.kind === '27_point_security_checklist' ? 'Checklist review' : 'Source QA report')}</strong><span>${esc(report.kind || 'source')}</span></div>${cards}${findings.length ? `<div class="result-body">${rows}</div>` : '<div class="result-message"><div class="status-note good">No scanner findings in the files that were scanned. Manual controls remain unverified unless evidence was provided.</div></div>'}`;
+      if (report.controls) {
+        document.getElementById('controlList').innerHTML = report.controls.map(c => `<div class="control"><b>${String(c.id).padStart(2, '0')}</b><strong>${esc(c.title)}</strong><em>${esc(String(c.status).replaceAll('_', ' '))}</em><small>${esc(c.verification)}</small></div>`).join('');
+        document.querySelector('.check-details').open = true;
+      }
+    }
+    async function scanPath(mode, outputId, payload) {
+      const out = document.getElementById(outputId);
+      if ((mode === 'source' || mode === 'checklist') && !payload.directory.trim()) {
+        out.className = 'result show'; out.innerHTML = '<div class="result-message"><div class="status-note warn">Enter the project folder path first.</div></div>'; return;
+      }
+      showLoading(out, 'Running review…');
+      try {
+        const response = await fetch('/scan', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({mode, ...payload})});
+        const report = await response.json();
+        if (!response.ok) throw new Error(report.error || 'Review failed');
+        render(out, report);
+      } catch (error) { out.innerHTML = `<div class="result-message"><div class="status-note error">${esc(error.message)}</div></div>`; }
+    }
+    async function scanSelection(mode, outputId, history = false) {
+      const out = document.getElementById(outputId);
+      if (!selectedFiles.length) { out.className = 'result show'; out.innerHTML = '<div class="result-message"><div class="status-note warn">Choose a folder or files first.</div></div>'; return; }
+      showLoading(out, 'Scanning selected files…');
+      try {
+        const form = new FormData(); form.append('mode', mode); if (history) form.append('history', 'yes');
+        selectedFiles.forEach(file => form.append('files', file, file.webkitRelativePath || file.name));
+        const response = await fetch('/scan-upload', {method:'POST', body:form});
+        const report = await response.json();
+        if (!response.ok) throw new Error(report.error || 'Scan failed');
+        render(out, report);
+      } catch (error) { out.innerHTML = `<div class="result-message"><div class="status-note error">${esc(error.message)}</div></div>`; }
+    }
+    async function runFix() {
+      const out = document.getElementById('sourceOut');
+      if (!selectedFiles.length) { out.className = 'result show'; out.innerHTML = '<div class="result-message"><div class="status-note warn">Choose a project folder or files before creating a fixed copy.</div></div>'; return; }
+      showLoading(out, 'Running source QA, applying supported safe fixes, and rescanning the copy…');
+      try {
+        const form = new FormData(); selectedFiles.forEach(file => form.append('files', file, file.webkitRelativePath || file.name));
+        const response = await fetch('/fix-upload', {method:'POST', body:form});
+        if (!response.ok) { const error = await response.json(); throw new Error(error.error || 'Fix run failed'); }
+        const blob = await response.blob(); const url = URL.createObjectURL(blob); const link = document.createElement('a');
+        link.href = url; link.download = 'BifrostSec-reviewed-copy.zip'; link.click(); URL.revokeObjectURL(url);
+        const fixes = response.headers.get('X-Bifrost-Fixes') || '0'; const remaining = response.headers.get('X-Bifrost-Remaining') || '0';
+        out.className = 'result show'; out.innerHTML = `<div class="result-message"><div class="status-note ${Number(remaining) ? 'warn' : 'good'}"><strong>Reviewed copy downloaded.</strong><br>${esc(fixes)} safe correction${Number(fixes) === 1 ? '' : 's'} applied · ${esc(remaining)} finding${Number(remaining) === 1 ? '' : 's'} remain. Open <b>BIFROSTSEC_QA_FIX_REPORT.json</b> in the ZIP to compare the scans.</div></div>`;
+      } catch (error) { out.className = 'result show'; out.innerHTML = `<div class="result-message"><div class="status-note error">${esc(error.message)}</div></div>`; }
+    }
+    function runSource() { scanPath('source', 'sourceOut', {directory:document.getElementById('path').value}); }
+    function runSelectedScan() { scanSelection('source', 'sourceOut'); }
+    function runWeb() { scanPath('web', 'webOut', {url:document.getElementById('url').value}); }
+    function runChecklist() {
+      const history = document.getElementById('history').value === 'yes';
+      const directory = document.getElementById('checkPath').value;
+      if (directory.trim()) scanPath('checklist', 'checkOut', {directory, history});
+      else scanSelection('checklist', 'checkOut', history);
+    }
+    function runChecklistSelection() { scanSelection('checklist', 'checkOut', document.getElementById('history').value === 'yes'); }
+  </script>
+</body>
+</html>
