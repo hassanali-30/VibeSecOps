@@ -15,3 +15,6 @@ bifrostsec = "vibesecops.gui:main"
 
 [tool.setuptools.packages.find]
 include = ["vibesecops*"]
+
+[tool.setuptools.package-data]
+vibesecops = ["static/*.html"]
