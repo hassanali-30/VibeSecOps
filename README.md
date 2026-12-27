@@ -6,7 +6,7 @@ The source review uses bounded static checks and does not run the target applica
 
 ## Requirements
 
-Install the Rust toolchain with `rustup` and make sure `cargo` is on your PATH. Only the Rust toolchain is needed to run VibeSecOps. Python files under `examples/sample_app` are sample inputs for demonstrating scans against Python projects.
+Install the Rust toolchain with `rustup` and make sure `cargo` is on your PATH. Only the Rust toolchain is needed to run VibeSecOps. The `examples/sample_app/demo.rs` file is a Rust input fixture for demonstrating source reviews.
 
 ## Start the interface
 
