@@ -6,4 +6,3 @@ build/
 dist/
 *.sarif
 *.report.json
-target/

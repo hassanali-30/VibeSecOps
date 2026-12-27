@@ -1,47 +1,137 @@
 # VibeSecOps
 
-VibeSecOps is a local application security review tool written in Rust. The command-line tools, scanner, local HTTP service, and browser interface are implemented in Rust. The service renders the interface locally and handles scans, uploads, recommendations, and safe-copy downloads.
+**Security review for AI-generated applications and websites.**
 
-The source review uses bounded static checks and does not run the target application. Findings are review signals, not proof of exploitability. A clean scan does not verify runtime behavior or manual controls.
+VibeSecOps helps developers inspect AI-generated source and configuration before deployment. It combines an offline source scanner with a bounded local web-header review. The GUI can also make a disposable copy of selected files, apply a small set of exact safe corrections, and scan the copy again. Reports contain rule IDs, severity, source locations and remediation guidance without reproducing detected credential values.
 
-## Requirements
+## Safe fixes
 
-Install the Rust toolchain with `rustup` and make sure `cargo` is on your PATH. Only the Rust toolchain is needed to run VibeSecOps. The `examples/sample_app/demo.rs` file is a Rust input fixture for demonstrating source reviews.
+In the GUI, choose the project folder or files and select **Scan source** to review them. Select **Create fixed copy** to get a ZIP with the selected files, a before-and-after scan report, and any safe corrections. The original files are not changed. The current auto-fix set is deliberately narrow: Python `debug=True` and disabled TLS verification, plus JavaScript/TypeScript `rejectUnauthorized: false`. Findings outside these exact patterns stay open for manual review. Review the downloaded diff and report before using the copy.
 
-## Start the interface
+## Security review workflow
 
-From the repository folder:
+The evidence-driven review workflow combines scanner signals, optional local Git history and reviewer attestations. It never marks an untested control as passed. See the [security review guide](docs/security-checklist.md) for usage details.
 
-```sh
-cargo run -- gui
+```bash
+python -m vibesecops checklist examples/sample_app
+python -m vibesecops checklist /path/to/git-repo --history --max-commits 25 --output checklist.report.json
+python -m vibesecops checklist /path/to/app --evidence evidence.json --require-complete
 ```
 
-Open `http://127.0.0.1:8765`. The interface and review service bind to loopback. Folder paths are scanned on this computer. Selected files can be reviewed or used to create a separate ZIP with supported safe corrections; the original files are not changed.
+## What it checks
 
-## CLI examples
+| Area | Coverage |
+|---|---|
+| Secrets | Potential hard-coded credentials, private-key markers, sensitive client-exposed variables |
+| Python | AST-based checks for dynamic execution, shell execution, dynamic SQL text, disabled TLS verification, debug mode and deserialization |
+| JavaScript / TypeScript | Dynamic-code patterns, raw HTML rendering, browser token storage, wildcard CORS and TLS config |
+| Configuration | Supported environment/configuration formats; debug and unrestricted cross-origin settings |
+| Local websites | CSP, framing restrictions, nosniff, referrer policy, HTTPS HSTS, CORS and cookie attributes |
+| Git history | Optional redacted review of added text lines in recent local commits |
+| Review workflow | Evidence references and release completion gate |
+| CI | Severity thresholds, JSON reports and SARIF 2.1.0 output |
 
-```sh
-cargo run -- source examples/sample_app
-cargo run -- web http://127.0.0.1:8766/secure
-cargo run -- recommendations examples/sample_app
-cargo run -- recommendations examples/sample_app --history
+Findings are heuristic review signals and configuration observations. They do not establish exploitability or certify an application as secure.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    S[Source tree] --> I[Bounded file inventory]
+    I --> A[Python AST]
+    I --> R[Pattern rules]
+    W[Explicit loopback URL] --> H[One read-only HTTP request]
+    H --> K[Header and cookie review]
+    A --> D[Redacted findings]
+    R --> D
+    K --> D
+    D --> J[JSON or SARIF]
+    D --> G[CI severity gate]
 ```
 
-To try the local website check, start `cargo run --example demo_web`, then run the `web` command above in another terminal. The `/insecure` route intentionally omits response headers so the review can show findings.
+## Quick start
 
-Reports are JSON by default. Source, web, and history commands also support `--format sarif`; `--output FILE` refuses to overwrite an existing path. `--fail-on` accepts `info`, `low`, `medium`, `high`, or `none`.
+Python 3.10 or newer; no external runtime dependencies.
 
-## Build and check
+### Browser GUI
 
-```sh
-cargo test
-cargo build --release
+Install and launch the local dashboard from the project folder:
+
+```bash
+py -m pip install -e .
+py -m vibesecops.gui
 ```
 
-## Scope and privacy
+It opens at `http://127.0.0.1:8765` and offers three distinct reviews: a static source scan, a read-only header check against a running loopback website, and recommendations mapped to 27 security controls. Choose the project once; the same folder or selected files can be used for source review, recommendations, and safe fixes. The fixer returns a separate downloadable copy. Only selected files are sent to the loopback app; it does not get unrestricted access to your computer. Uploads are limited to 5,000 files, 1 MiB per file, and 25 MiB total, then removed after the scan. The server binds to loopback only. Stop it with `Ctrl+C`.
 
-The source scanner supports common source and configuration extensions, skips common generated and dependency directories, and limits individual files to 1 MiB and a scan to 5,000 files. The website check permits only literal `127.0.0.1` and `::1` HTTP(S) hosts, performs one GET, does not follow redirects, and does not collect response bodies. The history check reviews a bounded number of recent non-merge commits reachable from `HEAD`; it does not cover every ref. Review recommendations remain unverified until evidence is supplied by a reviewer.
+```bash
+git clone https://github.com/hassanali-30/VibeSecOps.git
+cd VibeSecOps
+py -m pip install -e .
+py -m vibesecops.gui
+```
 
-## Project credit
+For command-line use:
 
-Designed and created by Hassan Ali.
+```bash
+python -m vibesecops --help
+python -m vibesecops source examples/sample_app
+```
+
+To audit your own project:
+
+```bash
+python -m vibesecops source /path/to/your/app --fail-on medium --output findings.report.json
+python -m vibesecops source /path/to/your/app --format sarif --output findings.sarif
+```
+
+The output path must not already exist. This avoids accidental source-file overwrite. The source mode reads supported files only and does not execute, install or import application code.
+
+### Local website review
+
+Start the synthetic header fixture in a terminal:
+
+```bash
+python examples/demo_web.py
+```
+
+In another terminal:
+
+```bash
+python -m vibesecops web http://127.0.0.1:8766/secure
+python -m vibesecops web http://127.0.0.1:8766/insecure --fail-on medium
+```
+
+The first fixture has a restrictive sample header configuration. The second intentionally omits controls so the scanner can demonstrate its findings. The runner does not follow redirects, submit forms, crawl paths, collect response bodies, send credentials or make requests to remote websites. Use it on applications you own or have authorization to test.
+
+## CI behavior
+
+| Exit code | Meaning |
+|---|---|
+| 0 | Findings below the configured threshold |
+| 1 | One or more findings at or above the threshold |
+| 2 | Input or operational error |
+
+Default gating is `--fail-on high`. Checklist mode can also enforce `--require-complete`; manual failures fail independently of the severity threshold. Use `--fail-on medium` for stronger review or `--fail-on none` for reporting alone. The source report includes coverage counters and flags empty/incomplete eligible-file scans. Dependency, build and cache trees are intentionally excluded.
+
+### Tests
+
+```bash
+python -m unittest discover -s tests -v
+python -m compileall -q vibesecops tests examples
+```
+
+GitHub Actions runs the test suite and sample source scan on Python 3.10, 3.12 and 3.13.
+
+## Limitations and reviewer guidance
+
+- Controls without scanner evidence remain unverified unless a reviewer supplies a redacted attestation. The tool does not independently validate manual evidence.
+- Git history checks are opt-in, local-only and bounded to recent non-merge commits. They are not an exhaustive history scan or key-rotation service.
+- Safe fixes only cover the exact patterns documented above. They do not repair business logic, authentication, authorization, secrets, dependencies or framework-specific behavior.
+
+- Static source checks cover UTF-8 Python, JavaScript, TypeScript, Vue, Svelte, Astro, HTML, several common backend languages and selected text configuration formats. Framework-specific dataflow, aliases, multiline patterns, encrypted files, generated assets and unrecognized languages can be missed.
+- The source inventory deliberately skips dependency/build/cache folders, symlinks, binary or non-UTF-8 files and files over 1 MiB; at most 5,000 eligible files are considered.
+- Secret detection is best-effort and can miss unusual names or formats. It redacts matched credential values, but reports may still contain sensitive file paths. Treat reports as private.
+- Header findings refer to a single response; they do not prove cross-site scripting, clickjacking, injection or broken access control vulnerabilities. Local HTTP does not test production TLS or deployment settings.
+- This is not a full DAST, SAST or vulnerability-certification product. Verify business logic, authentication, object-level access control, dependency vulnerabilities, storage security and production infrastructure separately.
+- SARIF output is structured for CI integration; external SARIF schema validation and GitHub code-scanning upload were not performed in the local test environment.
