@@ -10,7 +10,6 @@ requires-python = ">=3.10"
 dependencies = []
 
 [project.scripts]
-vibesecops = "vibesecops.cli:main"
 vibesecops-gui = "vibesecops.gui:main"
 
 [tool.setuptools.packages.find]
