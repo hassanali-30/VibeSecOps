@@ -39,6 +39,13 @@ class ExternalScannerTests(unittest.TestCase):
         self.assertEqual(status, "incomplete")
         self.assertEqual(len(findings), 1)
 
+    def test_semgrep_diagnostics_do_not_disclose_error_message(self):
+        errors = [{"type": "Rule parse error", "message": "synthetic-private-value"}]
+        with self.assertLogs("vibesecops.external_scanners", level="WARNING") as logs:
+            self.assertEqual(self.semgrep({"results": [], "errors": errors}), ([], "incomplete"))
+        self.assertIn("Rule parse error=1", logs.output[0])
+        self.assertNotIn("synthetic-private-value", logs.output[0])
+
     def test_semgrep_valid_clean_and_nonzero(self):
         self.assertEqual(self.semgrep({"results": [], "errors": []}), ([], "complete"))
         self.assertEqual(self.semgrep({"results": [], "errors": []}, returncode=1), ([], "failed"))
