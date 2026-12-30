@@ -11,7 +11,7 @@ VibeSecOps can run the full checked-out Semgrep Community Edition rule repositor
 .\scripts\install-semgrep-rules.ps1
 ```
 
-The script clones or fast-forwards the official Semgrep Community Edition repository into `%USERPROFILE%\\.vibesecops\\rules\\semgrep-community` (Windows). You can point VibeSecOps at another local checkout with `VIBESECOPS_SEMGREP_RULES`.
+The script clones or fast-forwards the official Semgrep Community Edition repository into `%USERPROFILE%\.vibesecops\rules\semgrep-community` (Windows). You can point VibeSecOps at another local checkout with `VIBESECOPS_SEMGREP_RULES`.
 
 Gitleaks uses the default rules built into the installed Gitleaks binary. No custom Gitleaks configuration is required. The scanner does not download rules during a project scan and does not print matched secret values into VibeSecOps findings.
 
