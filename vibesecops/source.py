@@ -6,6 +6,7 @@ from urllib.parse import urlsplit
 import re
 
 from .report import Finding
+from .external_scanners import scan_external
 
 SKIP_DIRS = {".git", ".hg", ".svn", "node_modules", ".venv", "venv", ".envs", "__pycache__",
              "dist", "build", "vendor", ".next", ".cache", "coverage"}
@@ -223,4 +224,7 @@ def scan_tree(root):
         findings.append(finding("SOURCE_READ_INCOMPLETE", "high", ".", 0,
                                 "One or more eligible files or linked directories were skipped (size, encoding, link or access).",
                                 "Review skipped source files separately."))
+    external_findings, external_status = scan_external(root)
+    findings.extend(external_findings)
+    coverage["external_scanners"] = external_status
     return findings, coverage
