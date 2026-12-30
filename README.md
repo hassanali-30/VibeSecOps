@@ -4,9 +4,9 @@
 
 VibeSecOps helps developers inspect AI-generated source and configuration before deployment. It combines an offline source scanner with a bounded local web-header review. The GUI can also make a disposable copy of selected files, apply a small set of exact safe corrections, and scan the copy again. Reports contain rule IDs, severity, source locations and remediation guidance without reproducing detected credential values.
 
-## Semgrep and Gitleaks
+## Open-source community rules
 
-VibeSecOps tracks the Semgrep Community Edition rules as a Git submodule and includes Gitleaks' default rule configuration. See [installation and usage](docs/semgrep-gitleaks.md).
+VibeSecOps includes pinned open-source code analysis and secret detection rule collections. See [installation and usage](docs/community-rules.md).
 
 ## Safe fixes
 
