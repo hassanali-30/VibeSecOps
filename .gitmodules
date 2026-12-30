@@ -1,0 +1,3 @@
+[submodule "rules/semgrep-community"]
+	path = rules/semgrep-community
+	url = https://github.com/semgrep/semgrep-rules.git
