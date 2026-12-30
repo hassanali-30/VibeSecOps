@@ -79,7 +79,7 @@ def line_rules(text, path, suffix, env_file=False):
             results.append(finding("TLS_VERIFICATION_DISABLED", "high", path, number,
                                    "Node.js TLS verification appears disabled.",
                                    "Restore certificate verification and configure trusted certificates."))
-        if re.search(r"\\brejectUnauthorized\\s*:\\s*false\\b", line, re.I):
+        if re.search(r"\brejectUnauthorized\s*:\s*false\b", line, re.I):
             results.append(finding("TLS_VERIFICATION_DISABLED", "high", path, number,
                                    "Node.js TLS verification appears disabled.",
                                    "Restore certificate verification and configure trusted certificates."))
