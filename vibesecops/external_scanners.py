@@ -34,13 +34,13 @@ def _rule_configs(rules):
     # Semgrep's upstream checkout also contains workflow and statistics YAML.
     # Load rule-bearing top-level directories and skip repository metadata.
     excluded = {".github", "scripts", "stats"}
-    return sorted(
-        (path for path in rules.iterdir()
-         if path.is_dir() and path.name not in excluded
-         and any(path.rglob("*.yml")) or path.is_dir() and path.name not in excluded
-         and any(path.rglob("*.yaml"))),
-        key=lambda path: path.name,
-    )
+    configs = []
+    for path in rules.iterdir():
+        if not path.is_dir() or path.name in excluded:
+            continue
+        if next(path.rglob("*.yml"), None) or next(path.rglob("*.yaml"), None):
+            configs.append(path)
+    return sorted(configs, key=lambda path: path.name)
 
 
 def _run_semgrep(root, rules):
