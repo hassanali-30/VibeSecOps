@@ -4,6 +4,10 @@
 
 VibeSecOps helps developers inspect AI-generated source and configuration before deployment. It combines an offline source scanner with a bounded local web-header review. The GUI can also make a disposable copy of selected files, apply a small set of exact safe corrections, and scan the copy again. Reports contain rule IDs, severity, source locations and remediation guidance without reproducing detected credential values.
 
+## Semgrep and Gitleaks
+
+VibeSecOps can run the complete local Semgrep Community Edition rules checkout and Gitleaks' built-in default rules as part of source review. See [installation and usage](docs/semgrep-gitleaks.md).
+
 ## Safe fixes
 
 In the GUI, choose the project folder or files and select **Scan source** to review them. Select **Create fixed copy** to get a ZIP with the selected files, a before-and-after scan report, and any safe corrections. The original files are not changed. The current auto-fix set is deliberately narrow: Python `debug=True` and disabled TLS verification, plus JavaScript/TypeScript `rejectUnauthorized: false`. Findings outside these exact patterns stay open for manual review. Review the downloaded diff and report before using the copy.
