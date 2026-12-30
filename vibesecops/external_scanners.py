@@ -1,5 +1,8 @@
 """Adapters for the complete local Semgrep community rule checkout and Gitleaks defaults."""
 import json
+import logging
+import re
+from collections import Counter
 import os
 from pathlib import Path
 import shutil
@@ -68,6 +71,18 @@ def _run_semgrep(root, rules):
         return [], "failed"
     findings = []
     incomplete = bool(payload["errors"])
+    if incomplete:
+        # Report bounded diagnostic categories, never raw messages/source snippets.
+        categories = Counter()
+        for error in payload["errors"]:
+            category = error.get("type") if isinstance(error, dict) else None
+            if not isinstance(category, str) or not re.fullmatch(r"[A-Za-z][A-Za-z0-9 _-]{0,63}", category):
+                category = "unclassified"
+            categories[category] += 1
+        logging.getLogger(__name__).warning(
+            "Community code analysis reported %d errors: %s",
+            len(payload["errors"]), ", ".join(f"{category}={count}" for category, count in sorted(categories.items())),
+        )
     for item in payload["results"]:
         if not isinstance(item, dict):
             incomplete = True
