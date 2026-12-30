@@ -186,19 +186,34 @@ class Handler(BaseHTTPRequestHandler):
                 if before.returncode not in (0, 1):
                     raise ValueError(before.stderr.strip() or "Initial source review could not complete")
                 before_report = json.loads(before.stdout)
-                if before_report.get("coverage", {}).get("files_scanned", 0) == 0:
+                coverage = before_report.get("coverage", {})
+                if coverage.get("files_scanned", 0) == 0:
                     raise ValueError("No supported source files were found. Choose the project source folder or select files such as .py, .js, .ts, .tsx, .vue, .svelte, .astro or .html.")
+                if coverage.get("truncated") or coverage.get("files_skipped", 0) or coverage.get("linked_directories_skipped", 0):
+                    raise ValueError("The source review was incomplete because files were skipped or a scan limit was reached. Narrow the selection and retry so the fixed copy can be checked completely.")
                 applied = apply_safe_fixes(root, before_report.get("findings", []))
                 after = subprocess.run([sys.executable, "-m", "vibesecops", "source", str(root), "--fail-on", "none"],
                                        capture_output=True, text=True, timeout=30, check=False)
                 if after.returncode not in (0, 1):
                     raise ValueError(after.stderr.strip() or "Verification review could not complete")
                 after_report = json.loads(after.stdout)
+                after_coverage = after_report.get("coverage", {})
+                if after_coverage.get("truncated") or after_coverage.get("files_skipped", 0) or after_coverage.get("linked_directories_skipped", 0):
+                    raise ValueError("The post-fix verification review was incomplete. No result package was created.")
+                remaining = after_report.get("findings", [])
+                verified = sum(not any(item.get("rule") == change["rule"] and
+                                       item.get("location") == change["file"] and
+                                       item.get("line") == change["line"] for item in remaining)
+                               for change in applied)
                 fix_count = len(applied)
-                remaining_count = len(after_report.get("findings", []))
+                remaining_count = len(remaining)
                 manifest = {"kind": "vibesecops_review_report", "safe_fixes_applied": applied,
+                            "safe_fix_summary": {"applied": fix_count, "verified": verified,
+                                                 "verification": "passed" if verified == fix_count else "review_required",
+                                                 "findings_before": len(before_report.get("findings", [])),
+                                                 "findings_after": remaining_count},
                             "before": before_report, "after": after_report,
-                            "note": "Only exact low-ambiguity replacements were applied. Review every change; remaining findings need manual work."}
+                            "note": "Fixes use exact supported patterns on a temporary copy. Review each listed change and the complete before/after reports; findings outside supported patterns need manual work."}
                 archive = BytesIO()
                 with ZipFile(archive, "w", ZIP_DEFLATED) as package:
                     for relative, _ in files:
