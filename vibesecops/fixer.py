@@ -52,14 +52,17 @@ def apply_safe_fixes(root, findings):
             continue
         candidate = Path(location)
         candidate = candidate if candidate.is_absolute() else root / candidate
+        if candidate.is_symlink():
+            continue
         try:
             relative = candidate.resolve(strict=True).relative_to(root)
         except (ValueError, OSError):
             continue
-        if any(part in EXCLUDED for part in relative.parts) or relative.suffix.lower() not in SUPPORTED:
+        extension = ".env" if relative.name == ".env" or relative.name.startswith(".env.") else relative.suffix.lower()
+        if any(part in EXCLUDED for part in relative.parts) or extension not in SUPPORTED:
             continue
-        patterns = [(pattern, replacement) for extension, pattern, replacement in SAFE_REPLACEMENTS[rule]
-                    if relative.suffix.lower() == extension]
+        patterns = [(pattern, replacement) for expected, pattern, replacement in SAFE_REPLACEMENTS[rule]
+                    if extension == expected]
         if patterns:
             targets.setdefault((relative, line, rule), patterns)
 
