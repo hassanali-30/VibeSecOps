@@ -10,10 +10,16 @@ from .external_scanners import scan_external
 
 SKIP_DIRS = {".git", ".hg", ".svn", "node_modules", ".venv", "venv", ".envs", "__pycache__",
              "dist", "build", "vendor", ".next", ".cache", "coverage"}
-TEXT_SUFFIXES = {".py", ".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs", ".html",
-                 ".vue", ".svelte", ".astro", ".json", ".yaml", ".yml", ".toml",
-                 ".ini", ".cfg", ".properties", ".sql", ".sh", ".php", ".java",
-                 ".go", ".rs", ".cs", ".rb", ".kt", ".swift", ".xml"}
+TEXT_SUFFIXES = {
+    ".py", ".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs", ".html",
+    ".vue", ".svelte", ".astro", ".json", ".yaml", ".yml", ".toml",
+    ".ini", ".cfg", ".properties", ".sql", ".sh", ".php", ".java",
+    ".go", ".rs", ".cs", ".rb", ".kt", ".swift", ".xml",
+    # C and C++
+    ".c", ".h", ".cc", ".cpp", ".cxx", ".hh", ".hpp", ".hxx", ".m", ".mm",
+    # Dart, Scala, Elixir, Lua, Perl and Haskell
+    ".dart", ".scala", ".sc", ".ex", ".exs", ".lua", ".pl", ".pm", ".hs", ".lhs",
+}
 JS_SUFFIXES = {".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs", ".html", ".vue", ".svelte", ".astro"}
 MAX_FILE_BYTES = 1024 * 1024
 MAX_FILES = 5000
