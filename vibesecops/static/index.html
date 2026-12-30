@@ -297,7 +297,7 @@
       const cards = `<div class="metric-grid"><div class="metric"><div class="metric-name">Files scanned</div><div class="metric-value">${esc(scanned)}</div><div class="metric-note">Supported source files</div></div><div class="metric"><div class="metric-name">Findings</div><div class="metric-value">${esc(total)}</div><div class="metric-note">${esc(note)}</div></div><div class="metric"><div class="metric-name">High priority</div><div class="metric-value">${esc(high)}</div><div class="metric-note">Review before release</div></div></div>`;
       const engines = coverage.external_scanners || {};
       const engineText = Object.keys(engines).length
-        ? `<div class="status-note">${esc('Semgrep: ' + (engines.semgrep || 'unknown') + ' · Gitleaks: ' + (engines.gitleaks || 'unknown'))}</div>`
+        ? `<div class="status-note">${esc('Open-source code rules: ' + (engines.community_code_rules || 'unknown') + ' · Open-source secret rules: ' + (engines.community_secret_rules || 'unknown'))}</div>`
         : '';
       const rows = findings.map(item => {
         const severity = String(item.severity || 'info').toLowerCase();

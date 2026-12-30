@@ -69,12 +69,12 @@ def _run_semgrep(root, rules):
         extra = item.get("extra") or {}
         start = item.get("start") or {}
         findings.append(Finding(
-            "SEMGREP:" + str(item.get("check_id", "unknown")),
+            "OPEN_SOURCE_CODE:" + str(item.get("check_id", "unknown")),
             _severity(extra.get("severity")),
             str(item.get("path", ".")),
             int(start.get("line") or 0),
-            str(extra.get("message") or "Semgrep rule matched."),
-            "Review the Semgrep rule details and verify the data flow and remediation.",
+            str(extra.get("message") or "An open-source code rule matched."),
+            "Review the rule details, verify the data flow, and apply the suggested remediation.",
         ))
     return findings, "complete"
 
@@ -104,11 +104,11 @@ def _run_gitleaks(root):
             payload = json.loads(report.read_text(encoding="utf-8") or "[]")
         for item in payload if isinstance(payload, list) else []:
             findings.append(Finding(
-                "GITLEAKS:" + str(item.get("RuleID") or item.get("RuleId") or "secret-detection"),
+                "OPEN_SOURCE_SECRET:" + str(item.get("RuleID") or item.get("RuleId") or "secret-detection"),
                 "high",
                 str(item.get("File") or "."),
                 int(item.get("StartLine") or 0),
-                "Gitleaks detected a possible secret. The matched value is withheld.",
+                "An open-source secret detection rule matched. The matched value is withheld.",
                 "Revoke and rotate the credential if it is real, then remove it from the repository history.",
             ))
     except (OSError, subprocess.TimeoutExpired, json.JSONDecodeError, UnicodeError):
@@ -122,8 +122,8 @@ def scan_external(root):
     semgrep_findings, semgrep_status = _run_semgrep(Path(root), rules)
     gitleaks_findings, gitleaks_status = _run_gitleaks(Path(root))
     return semgrep_findings + gitleaks_findings, {
-        "semgrep": semgrep_status,
+        "community_code_rules": semgrep_status,
         "semgrep_rules": str(rules) if rules else None,
-        "gitleaks": gitleaks_status,
+        "community_secret_rules": gitleaks_status,
         "gitleaks_config": str(_gitleaks_config()) if _gitleaks_config() else "binary-default",
     }
