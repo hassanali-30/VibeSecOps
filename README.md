@@ -10,7 +10,7 @@ VibeSecOps includes pinned open-source code analysis and secret detection rule c
 
 ## Safe fixes
 
-In the GUI, choose the project folder or files and select **Scan source** to review them. Select **Create fixed copy** to get a ZIP with the selected files, a before-and-after scan report, and any safe corrections. The original files are not changed. The current auto-fix set is deliberately narrow: Python `debug=True` and disabled TLS verification, plus JavaScript/TypeScript `rejectUnauthorized: false`. Findings outside these exact patterns stay open for manual review. Review the downloaded diff and report before using the copy.
+In the GUI, choose the project folder or files and select **Apply safe fixes and recheck**. VibeSecOps scans the selection, edits only supported exact patterns in a temporary copy, and scans that copy again before creating a ZIP. The original files are not changed. The current auto-fix set covers Python server `debug=True`, Python HTTP client `verify=False`, JavaScript/TypeScript `rejectUnauthorized: false`, and Node `NODE_TLS_REJECT_UNAUTHORIZED=0` configuration. Incomplete scans are stopped. The ZIP contains a per-file, per-line change log, fix verification summary, and complete before-and-after scan reports. Findings outside these patterns stay open for manual review; inspect the report and fixed copy before using them.
 
 ## Security review workflow
 
