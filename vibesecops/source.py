@@ -79,6 +79,10 @@ def line_rules(text, path, suffix, env_file=False):
             results.append(finding("TLS_VERIFICATION_DISABLED", "high", path, number,
                                    "Node.js TLS verification appears disabled.",
                                    "Restore certificate verification and configure trusted certificates."))
+        if re.search(r"\brejectUnauthorized\s*:\s*false\b", line, re.I):
+            results.append(finding("TLS_VERIFICATION_DISABLED", "high", path, number,
+                                   "Node.js TLS verification appears disabled.",
+                                   "Restore certificate verification and configure trusted certificates."))
         if re.search(r"\b(?:DEBUG|CORS_ALLOW_ALL_ORIGINS)\b[\s\"']*[:=]\s*[\"']?(?:true|1)\b", line, re.I):
             results.append(finding("INSECURE_CONFIG_REVIEW", "medium", path, number,
                                    "Debug or unrestricted cross-origin configuration is enabled.",
