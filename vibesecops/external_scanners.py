@@ -30,13 +30,32 @@ def _severity(value):
     return "medium"
 
 
+def _rule_configs(rules):
+    # Semgrep's upstream checkout also contains workflow and statistics YAML.
+    # Load rule-bearing top-level directories and skip repository metadata.
+    excluded = {".github", "scripts", "stats"}
+    return sorted(
+        (path for path in rules.iterdir()
+         if path.is_dir() and path.name not in excluded
+         and any(path.rglob("*.yml")) or path.is_dir() and path.name not in excluded
+         and any(path.rglob("*.yaml"))),
+        key=lambda path: path.name,
+    )
+
+
 def _run_semgrep(root, rules):
     executable = shutil.which("semgrep")
     if not executable:
         return [], "not-installed"
     if not rules:
         return [], "rules-not-installed"
-    command = [executable, "scan", "--json", "--metrics=off", "--config", str(rules), str(root)]
+    configs = _rule_configs(rules)
+    if not configs:
+        return [], "rules-not-installed"
+    command = [executable, "scan", "--json", "--metrics=off"]
+    for config in configs:
+        command.extend(["--config", str(config)])
+    command.append(str(root))
     try:
         result = subprocess.run(command, capture_output=True, text=True, timeout=180, check=False)
         payload = json.loads(result.stdout or "{}")
