@@ -27,6 +27,7 @@ python -m vibesecops checklist /path/to/app --evidence evidence.json --require-c
 | Area | Coverage |
 |---|---|
 | Secrets | Potential hard-coded credentials, private-key markers, sensitive client-exposed variables |
+| Source language inventory | Includes C/C++, Dart, Scala, Elixir, Lua, Perl and Haskell source extensions for local scanning; bundled rules add language-specific findings where matching rules exist |
 | Python | AST-based checks for dynamic execution, shell execution, dynamic SQL text, disabled TLS verification, debug mode and deserialization |
 | JavaScript / TypeScript | Dynamic-code patterns, raw HTML rendering, browser token storage, wildcard CORS and TLS config |
 | Configuration | Supported environment/configuration formats; debug and unrestricted cross-origin settings |
