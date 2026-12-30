@@ -35,7 +35,7 @@ jobs:
       - name: Install scanner tools
         run: |
           python -m pip install semgrep
-          go install github.com/gitleaks/gitleaks/v8@latest
+          go install github.com/zricethezav/gitleaks/v8@latest
           echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
       - name: Verify pinned rule sources
         run: |
