@@ -13,6 +13,7 @@ def _semgrep_rules(root):
     configured = os.environ.get("VIBESECOPS_SEMGREP_RULES")
     candidates = [Path(configured).expanduser()] if configured else []
     candidates.extend([
+        Path(__file__).resolve().parent.parent / "rules" / "semgrep-community",
         Path(root) / ".vibesecops" / "rules" / "semgrep-community",
         Path.home() / ".vibesecops" / "rules" / "semgrep-community",
     ])
@@ -78,16 +79,25 @@ def _run_semgrep(root, rules):
     return findings, "complete"
 
 
+def _gitleaks_config():
+    config = Path(__file__).resolve().parent.parent / "rules" / "gitleaks" / "gitleaks.toml"
+    return config if config.is_file() else None
+
+
 def _run_gitleaks(root):
     executable = shutil.which("gitleaks")
     if not executable:
         return [], "not-installed"
+    config = _gitleaks_config()
     findings = []
     try:
         with tempfile.TemporaryDirectory(prefix="vibesecops-gitleaks-") as temporary:
             report = Path(temporary) / "gitleaks.json"
-            command = [executable, "dir", "--report-format", "json", "--report-path",
-                       str(report), "--exit-code", "0", str(root)]
+            command = [executable, "dir"]
+            if config:
+                command.extend(["--config", str(config)])
+            command.extend(["--report-format", "json", "--report-path", str(report),
+                            "--exit-code", "0", str(root)])
             result = subprocess.run(command, capture_output=True, text=True, timeout=180, check=False)
             if result.returncode not in (0, 1) or not report.exists():
                 return [], "failed"
@@ -115,4 +125,5 @@ def scan_external(root):
         "semgrep": semgrep_status,
         "semgrep_rules": str(rules) if rules else None,
         "gitleaks": gitleaks_status,
+        "gitleaks_config": str(_gitleaks_config()) if _gitleaks_config() else "binary-default",
     }

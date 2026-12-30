@@ -6,7 +6,7 @@ VibeSecOps helps developers inspect AI-generated source and configuration before
 
 ## Semgrep and Gitleaks
 
-VibeSecOps can run the complete local Semgrep Community Edition rules checkout and Gitleaks' built-in default rules as part of source review. See [installation and usage](docs/semgrep-gitleaks.md).
+VibeSecOps tracks the Semgrep Community Edition rules as a Git submodule and includes Gitleaks' default rule configuration. See [installation and usage](docs/semgrep-gitleaks.md).
 
 ## Safe fixes
 

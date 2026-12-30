@@ -1,22 +1,25 @@
 # Semgrep and Gitleaks rule integration
 
-VibeSecOps can run the full checked-out Semgrep Community Edition rule repository and the Gitleaks default rules during a normal source review. The rule contents are maintained upstream, so this project stores an installer instead of copying thousands of upstream files into its own source tree.
+VibeSecOps tracks its Semgrep Community Edition rules as a pinned Git submodule and includes a pinned Gitleaks configuration with 222 default rule entries. The exact upstream commits and licenses are recorded in [rules/README.md](../rules/README.md).
 
-## Install
+## Get the project and rules
 
-1. Install the Semgrep CLI and Gitleaks for your operating system.
-2. From the VibeSecOps repository, run:
+Clone VibeSecOps with its Semgrep rules submodule:
+
+```powershell
+git clone --recurse-submodules https://github.com/hassanali-30/VibeSecOps.git
+```
+
+If you already cloned the project without submodules, run:
 
 ```powershell
 .\scripts\install-semgrep-rules.ps1
 ```
 
-The script clones or fast-forwards the official Semgrep Community Edition repository into `%USERPROFILE%\.vibesecops\rules\semgrep-community` (Windows). You can point VibeSecOps at another local checkout with `VIBESECOPS_SEMGREP_RULES`.
-
-Gitleaks uses the default rules built into the installed Gitleaks binary. No custom Gitleaks configuration is required. The scanner does not download rules during a project scan and does not print matched secret values into VibeSecOps findings.
+Install the Semgrep CLI and Gitleaks separately for your operating system. Gitleaks uses the tracked `rules/gitleaks/gitleaks.toml` configuration during VibeSecOps scans.
 
 ## Scan behavior
 
-Use VibeSecOps' existing **Run source review** action. Its built-in checks still run. When the external tools and Semgrep checkout are available, the scan also runs all rules in that local Semgrep checkout and Gitleaks' default secret rules. The report coverage includes each external engine's state: `complete`, `not-installed`, `rules-not-installed`, or `failed`.
+Use VibeSecOps' existing source review action. Its built-in checks still run. When Semgrep CLI, the submodule, and Gitleaks are available, VibeSecOps also runs the Semgrep rules in the submodule and the 222 tracked Gitleaks rules. The GUI and JSON report show each engine's state.
 
-Semgrep's public Community Edition repository and Gitleaks' default rules have separate licenses and upstream update schedules. Keep the upstream license files with your local rule checkout and review them before redistributing rule contents.
+The Semgrep rules submodule preserves the upstream Semgrep Rules License. The Gitleaks configuration is accompanied by the upstream MIT license in `rules/gitleaks/LICENSE`. Update the submodule pointer and Gitleaks config together when refreshing these rule sources.
