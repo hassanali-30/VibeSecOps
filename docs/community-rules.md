@@ -25,3 +25,7 @@ Use VibeSecOps' existing source review action. Its built-in checks still run. Wh
 ## Upstream attribution and licenses
 
 The code analysis collection is the Semgrep Community Edition rules repository, pinned as a Git submodule under its Semgrep Rules License. The secret detection configuration comes from Gitleaks and is accompanied by the upstream MIT license at `rules/gitleaks/LICENSE`. VibeSecOps preserves these notices and does not claim authorship of the upstream rules.
+
+## Coverage status
+
+Community rules are optional: uninstalled tools or rule sets are reported in coverage. If an installed scanner fails, returns malformed evidence, or reports analysis errors, VibeSecOps records incomplete external coverage as a high-severity finding instead of treating it as a clean scan. The scanner never loads rule configuration from the untrusted source target; use the trusted installed rules or explicitly configure VIBESECOPS_SEMGREP_RULES.
