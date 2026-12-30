@@ -6,3 +6,6 @@ build/
 dist/
 *.sarif
 *.report.json
+
+# Locally checked out upstream Semgrep rule repository
+.vibesecops/

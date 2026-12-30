@@ -295,13 +295,17 @@
       const scanned = coverage.files_scanned ?? coverage.source?.files_scanned ?? '—';
       const note = total ? `${total} finding${total === 1 ? '' : 's'} need review` : 'No findings in scanned files';
       const cards = `<div class="metric-grid"><div class="metric"><div class="metric-name">Files scanned</div><div class="metric-value">${esc(scanned)}</div><div class="metric-note">Supported source files</div></div><div class="metric"><div class="metric-name">Findings</div><div class="metric-value">${esc(total)}</div><div class="metric-note">${esc(note)}</div></div><div class="metric"><div class="metric-name">High priority</div><div class="metric-value">${esc(high)}</div><div class="metric-note">Review before release</div></div></div>`;
+      const engines = coverage.external_scanners || {};
+      const engineText = Object.keys(engines).length
+        ? `<div class="status-note">${esc('Semgrep: ' + (engines.semgrep || 'unknown') + ' · Gitleaks: ' + (engines.gitleaks || 'unknown'))}</div>`
+        : '';
       const rows = findings.map(item => {
         const severity = String(item.severity || 'info').toLowerCase();
         const loc = item.location && item.location !== '.' ? `${item.location}${item.line ? ':' + item.line : ''}` : '';
         return `<div class="finding"><div class="finding-title">${esc(item.rule || 'Review item')}</div><span class="severity severity-${esc(severity)}">${esc(severity)}</span><div class="finding-desc">${esc(item.message || item.recommendation || '')}${item.recommendation ? `<br>${esc(item.recommendation)}` : ''}</div>${loc ? `<div class="finding-location">${esc(loc)}</div>` : ''}</div>`;
       }).join('');
       out.className = 'result show';
-      out.innerHTML = `<div class="result-head"><strong>Source review results</strong><span>Project analysis</span></div>${cards}${findings.length ? `<div class="result-body">${rows}</div>` : '<div class="result-message"><div class="status-note good">No source findings were detected in the files scanned. This does not verify runtime controls.</div></div>'}`;
+      out.innerHTML = `<div class="result-head"><strong>Source review results</strong><span>Project analysis</span></div>${cards}${engineText}${findings.length ? `<div class="result-body">${rows}</div>` : '<div class="result-message"><div class="status-note good">No source findings were detected in the files scanned. This does not verify runtime controls.</div></div>'}`;
     }
     async function scanPath(mode, outputId, payload) {
       const out = document.getElementById(outputId);
