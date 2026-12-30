@@ -13,7 +13,7 @@ git clone --recurse-submodules https://github.com/hassanali-30/VibeSecOps.git
 If you already cloned the project without submodules, run:
 
 ```powershell
-.\scripts\install-semgrep-rules.ps1
+.\scripts\install-community-rules.ps1
 ```
 
 Install the required scanning command-line tools separately. VibeSecOps loads the checked-in secret rule configuration at `rules/gitleaks/gitleaks.toml`.
