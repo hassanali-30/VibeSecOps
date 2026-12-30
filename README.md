@@ -76,12 +76,7 @@ py -m pip install -e .
 py -m vibesecops.gui
 ```
 
-For command-line use:
-
-```bash
-python -m vibesecops --help
-python -m vibesecops source examples/sample_app
-```
+The desktop GUI is the supported entry point. Launch it with `py -m pip install -e .` followed by `py -m vibesecops.gui`.
 
 To audit your own project:
 
