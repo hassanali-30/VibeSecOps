@@ -1,74 +1,100 @@
-"""Conservative, opt-in source edits for a small set of unambiguous findings."""
+"""Deterministic, opt-in source edits for narrowly matched security findings.
+
+Only scanner-reported locations are considered. The caller must provide a disposable
+copy; this module never executes source code or follows symlinks.
+"""
 import re
 from pathlib import Path
 
 
+# Keep replacements narrow and tied to patterns the source scanner reports. Each
+# regex is line-local so a finding cannot cause an edit to a different statement.
 SAFE_REPLACEMENTS = {
     "TLS_VERIFICATION_DISABLED": (
-        (".py", re.compile(r"(\bverify\s*=\s*)False\b"), r"\1True"),
-        (".js", re.compile(r"(\brejectUnauthorized\s*:\s*)false\b"), r"\1true"),
-        (".ts", re.compile(r"(\brejectUnauthorized\s*:\s*)false\b"), r"\1true"),
+        (".py", re.compile(r"(\b(?:requests|httpx)(?:\.[A-Za-z_]\w*)*\([^\r\n#]*?\bverify\s*=\s*)False\b"), r"\g<1>True"),
+        (".js", re.compile(r"(\brejectUnauthorized\s*:\s*)false\b", re.I), r"\g<1>true"),
+        (".jsx", re.compile(r"(\brejectUnauthorized\s*:\s*)false\b", re.I), r"\g<1>true"),
+        (".ts", re.compile(r"(\brejectUnauthorized\s*:\s*)false\b", re.I), r"\g<1>true"),
+        (".tsx", re.compile(r"(\brejectUnauthorized\s*:\s*)false\b", re.I), r"\g<1>true"),
+        (".mjs", re.compile(r"(\brejectUnauthorized\s*:\s*)false\b", re.I), r"\g<1>true"),
+        (".cjs", re.compile(r"(\brejectUnauthorized\s*:\s*)false\b", re.I), r"\g<1>true"),
+        (".env", re.compile(r"(\bNODE_TLS_REJECT_UNAUTHORIZED\s*[:=]\s*[\"']?)0\b"), r"\g<1>1"),
+        (".cfg", re.compile(r"(\bNODE_TLS_REJECT_UNAUTHORIZED\s*[:=]\s*[\"']?)0\b"), r"\g<1>1"),
+        (".ini", re.compile(r"(\bNODE_TLS_REJECT_UNAUTHORIZED\s*[:=]\s*[\"']?)0\b"), r"\g<1>1"),
+        (".properties", re.compile(r"(\bNODE_TLS_REJECT_UNAUTHORIZED\s*[:=]\s*[\"']?)0\b"), r"\g<1>1"),
     ),
     "DEBUG_SERVER_REVIEW": (
-        (".py", re.compile(r"(\bdebug\s*=\s*)True\b"), r"\1False"),
+        (".py", re.compile(r"(\b[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*\.run\s*\([^\r\n#]*?\bdebug\s*=\s*)True\b"), r"\g<1>False"),
     ),
 }
-SUPPORTED = {".py", ".js", ".jsx", ".ts", ".tsx", ".html", ".json", ".yaml", ".yml", ".toml", ".ini", ".env", ".cfg"}
+SUPPORTED = {".py", ".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs", ".html", ".vue",
+             ".svelte", ".astro", ".json", ".yaml", ".yml", ".toml", ".ini", ".env",
+             ".cfg", ".properties"}
 EXCLUDED = {".git", ".venv", "venv", "node_modules", "dist", "build", "__pycache__"}
+MAX_FIX_FILE_BYTES = 1024 * 1024
 
 
 def apply_safe_fixes(root, findings):
-    """Apply exact, single-line replacements at locations reported by the scanner.
+    """Apply exact single-line replacements at scanner-reported locations.
 
-    Returns redacted change metadata. The caller should operate on a disposable copy.
+    Returns metadata without source snippets, which avoids leaking credentials from
+    the surrounding line. Callers should run this only against a temporary copy.
     """
-    root = Path(root)
-    changes = []
+    root = Path(root).resolve()
     targets = {}
     for finding in findings:
         rule = finding.get("rule")
         line = finding.get("line", 0)
         if rule not in SAFE_REPLACEMENTS or not isinstance(line, int) or line < 1:
             continue
-        location = Path(finding.get("location", ""))
-        if not str(location):
+        location = finding.get("location", "")
+        if not isinstance(location, str) or not location or "\x00" in location:
             continue
-        # Scanner reports paths relative to the scanned root, while callers may
-        # also provide absolute paths. Normalize both and reject escapes.
-        resolved_root = root.resolve()
-        candidate = location if location.is_absolute() else resolved_root / location
+        candidate = Path(location)
+        candidate = candidate if candidate.is_absolute() else root / candidate
         try:
-            relative = candidate.resolve().relative_to(resolved_root)
+            relative = candidate.resolve(strict=True).relative_to(root)
         except (ValueError, OSError):
+            continue
+        if any(part in EXCLUDED for part in relative.parts) or relative.suffix.lower() not in SUPPORTED:
             continue
         patterns = [(pattern, replacement) for extension, pattern, replacement in SAFE_REPLACEMENTS[rule]
                     if relative.suffix.lower() == extension]
         if patterns:
-            targets.setdefault((relative, line), []).extend((rule, pattern, replacement) for pattern, replacement in patterns)
-    if not targets:
-        return changes
-    for path in sorted(root.rglob("*")):
-        if not path.is_file() or any(part in EXCLUDED for part in path.relative_to(root).parts):
-            continue
-        if path.suffix.lower() not in SUPPORTED or path.stat().st_size > 1024 * 1024:
-            continue
+            targets.setdefault((relative, line, rule), patterns)
+
+    changes = []
+    ordered = sorted(targets.items(), key=lambda item: (item[0][0].as_posix(), item[0][1], item[0][2]))
+    for (relative, number, rule), patterns in ordered:
+        path = root / relative
         try:
-            original = path.read_text(encoding="utf-8")
+            if path.is_symlink() or not path.is_file() or path.stat().st_size > MAX_FIX_FILE_BYTES:
+                continue
+            with path.open("r", encoding="utf-8", newline="") as stream:
+                lines = stream.readlines()
         except (UnicodeDecodeError, OSError):
             continue
-        lines = original.splitlines(keepends=True)
-        updated_lines = list(lines)
-        for (relative, number), patterns in targets.items():
-            if relative != path.relative_to(root) or number > len(lines):
-                continue
-            updated = lines[number - 1]
-            for rule, pattern, replacement in patterns:
-                updated, count = pattern.subn(replacement, updated)
-                if count:
-                    changes.append({"file": relative.as_posix(), "line": number, "rule": rule,
-                                    "replacements": count, "change": "Applied a conservative configuration correction."})
-            updated_lines[number - 1] = updated
-        updated = "".join(updated_lines)
-        if updated != original:
-            path.write_text(updated, encoding="utf-8")
+        if number > len(lines):
+            continue
+        updated = lines[number - 1]
+        replacements = 0
+        for pattern, replacement in patterns:
+            updated, count = pattern.subn(replacement, updated)
+            replacements += count
+        if not replacements:
+            continue
+        lines[number - 1] = updated
+        try:
+            with path.open("w", encoding="utf-8", newline="") as stream:
+                stream.writelines(lines)
+        except OSError:
+            continue
+        changes.append({
+            "file": relative.as_posix(),
+            "line": number,
+            "rule": rule,
+            "replacements": replacements,
+            "change": ("Enabled certificate verification." if rule == "TLS_VERIFICATION_DISABLED"
+                       else "Disabled application debug mode."),
+        })
     return changes
