@@ -19,3 +19,49 @@ jobs:
       - run: python -m vibesecops source examples/sample_app --fail-on high
       - run: python -m vibesecops checklist examples/sample_app --fail-on high --output checklist.report.json
       - run: python -m compileall -q vibesecops tests
+
+  external-rules:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+      - name: Install scanner tools
+        run: |
+          python -m pip install semgrep
+          go install github.com/gitleaks/gitleaks/v8@latest
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+      - name: Verify pinned rule sources
+        run: |
+          python - <<'PY'
+          import tomllib
+          from pathlib import Path
+
+          rules = Path("rules/semgrep-community")
+          yaml_files = list(rules.rglob("*.yaml")) + list(rules.rglob("*.yml"))
+          assert len(yaml_files) > 2000, f"Semgrep submodule appears incomplete: {len(yaml_files)} YAML files"
+          with open("rules/gitleaks/gitleaks.toml", "rb") as stream:
+              config = tomllib.load(stream)
+          assert len(config["rules"]) == 222, f"Expected 222 secret rules, found {len(config['rules'])}"
+          print(f"Found {len(yaml_files)} Semgrep YAML files and {len(config['rules'])} secret rules")
+          PY
+      - name: Run VibeSecOps with both rule collections
+        run: |
+          semgrep --version
+          gitleaks version
+          python -m vibesecops source examples/sample_app --fail-on none > scanner-report.json
+          python - <<'PY'
+          import json
+          with open("scanner-report.json", encoding="utf-8") as stream:
+              report = json.load(stream)
+          engines = report["coverage"]["external_scanners"]
+          assert engines["community_code_rules"] == "complete", engines
+          assert engines["community_secret_rules"] == "complete", engines
+          print("Both community rule collections ran successfully.")
+          PY
