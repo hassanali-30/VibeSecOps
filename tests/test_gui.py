@@ -115,6 +115,8 @@ class GuiTests(unittest.TestCase):
         self.assertEqual(report["before"]["summary"]["high"], 1)
         self.assertEqual(report["after"]["summary"]["high"], 1)
         self.assertEqual(report["safe_fixes_applied"][0]["rule"], "DEBUG_SERVER_REVIEW")
+        self.assertEqual(report["safe_fix_summary"]["verification"], "passed")
+        self.assertEqual(report["safe_fix_summary"]["verified"], 1)
 
     def test_fix_upload_explains_unsupported_selection(self):
         with self.assertRaises(HTTPError) as caught:
