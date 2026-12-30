@@ -229,6 +229,7 @@ class Handler(BaseHTTPRequestHandler):
         if status == 200:
             self.send_header("Content-Disposition", "attachment; filename=VibeSecOps-fixed-copy.zip")
             self.send_header("X-VibeSecOps-Fixes", str(fix_count))
+            self.send_header("X-VibeSecOps-Verified", str(verified))
             self.send_header("X-VibeSecOps-Remaining", str(remaining_count))
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
