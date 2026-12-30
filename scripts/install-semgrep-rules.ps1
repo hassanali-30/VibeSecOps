@@ -1,5 +1,5 @@
 param(
-    [string]$Destination = (Join-Path $PSScriptRoot "..\.vibesecops\rules\semgrep-community")
+    [string]$Destination = (Join-Path $env:USERPROFILE ".vibesecops\rules\semgrep-community")
 )
 $ErrorActionPreference = "Stop"
 
