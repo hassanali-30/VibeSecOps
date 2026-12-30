@@ -62,6 +62,10 @@ class SourceTests(unittest.TestCase):
     def test_tls_disabled_node(self):
         self.assertIn("TLS_VERIFICATION_DISABLED", self.rules("NODE_TLS_REJECT_UNAUTHORIZED=0", env=True))
 
+    def test_tls_disabled_node_option(self):
+        self.assertIn("TLS_VERIFICATION_DISABLED", self.rules("const agent = { rejectUnauthorized: false };"))
+
+
     def test_debug_config(self):
         self.assertIn("INSECURE_CONFIG_REVIEW", self.rules("DEBUG=true", env=True))
 
