@@ -1,5 +1,8 @@
 """Adapters for the complete local Semgrep community rule checkout and Gitleaks defaults."""
 import json
+import logging
+import re
+from collections import Counter
 import os
 from pathlib import Path
 import shutil
@@ -10,11 +13,11 @@ from .report import Finding
 
 
 def _semgrep_rules(root):
+    # Never trust rule configuration discovered inside an untrusted scan target.
     configured = os.environ.get("VIBESECOPS_SEMGREP_RULES")
     candidates = [Path(configured).expanduser()] if configured else []
     candidates.extend([
         Path(__file__).resolve().parent.parent / "rules" / "semgrep-community",
-        Path(root) / ".vibesecops" / "rules" / "semgrep-community",
         Path.home() / ".vibesecops" / "rules" / "semgrep-community",
     ])
     return next((p.resolve() for p in candidates if p.is_dir()), None)
@@ -59,15 +62,43 @@ def _run_semgrep(root, rules):
     command.append(str(root))
     try:
         result = subprocess.run(command, capture_output=True, text=True, timeout=180, check=False)
-        payload = json.loads(result.stdout or "{}")
+        payload = json.loads(result.stdout)
     except (OSError, subprocess.TimeoutExpired, json.JSONDecodeError):
         return [], "failed"
-    if result.returncode not in (0, 1):
+    if result.returncode != 0:
+        return [], "failed"
+    if not isinstance(payload, dict) or not isinstance(payload.get("results"), list) or not isinstance(payload.get("errors"), list):
         return [], "failed"
     findings = []
-    for item in payload.get("results", []):
-        extra = item.get("extra") or {}
-        start = item.get("start") or {}
+    errors = payload["errors"]
+    missing_plugin = bool(errors) and all(
+        isinstance(error, dict) and error.get("type") == "Missing plugin" for error in errors
+    )
+    incomplete = bool(errors) and not missing_plugin
+    if errors:
+        # Report bounded diagnostic categories, never raw messages/source snippets.
+        categories = Counter()
+        for error in payload["errors"]:
+            category = error.get("type") if isinstance(error, dict) else None
+            if not isinstance(category, str) or not re.fullmatch(r"[A-Za-z][A-Za-z0-9 _-]{0,63}", category):
+                category = "unclassified"
+            categories[category] += 1
+        logging.getLogger(__name__).warning(
+            "Community code analysis reported %d errors: %s",
+            len(payload["errors"]), ", ".join(f"{category}={count}" for category, count in sorted(categories.items())),
+        )
+    for item in payload["results"]:
+        if not isinstance(item, dict):
+            incomplete = True
+            continue
+        extra = item.get("extra")
+        start = item.get("start")
+        if (not isinstance(extra, dict) or not isinstance(start, dict)
+                or type(start.get("line")) is not int or start["line"] < 1
+                or not isinstance(item.get("path"), str) or not item["path"]
+                or not isinstance(item.get("check_id"), str) or not item["check_id"]):
+            incomplete = True
+            continue
         findings.append(Finding(
             "OPEN_SOURCE_CODE:" + str(item.get("check_id", "unknown")),
             _severity(extra.get("severity")),
@@ -76,7 +107,7 @@ def _run_semgrep(root, rules):
             str(extra.get("message") or "An open-source code rule matched."),
             "Review the rule details, verify the data flow, and apply the suggested remediation.",
         ))
-    return findings, "complete"
+    return findings, "incomplete" if incomplete else ("missing-plugin" if missing_plugin else "complete")
 
 
 def _gitleaks_config():
@@ -97,12 +128,20 @@ def _run_gitleaks(root):
             if config:
                 command.extend(["--config", str(config)])
             command.extend(["--report-format", "json", "--report-path", str(report),
-                            "--exit-code", "0", str(root)])
+                            "--exit-code", "0", "--redact=100", str(root)])
             result = subprocess.run(command, capture_output=True, text=True, timeout=180, check=False)
-            if result.returncode not in (0, 1) or not report.exists():
+            if result.returncode != 0 or not report.is_file():
                 return [], "failed"
-            payload = json.loads(report.read_text(encoding="utf-8") or "[]")
-        for item in payload if isinstance(payload, list) else []:
+            payload = json.loads(report.read_text(encoding="utf-8"))
+        if not isinstance(payload, list):
+            return [], "failed"
+        incomplete = False
+        for item in payload:
+            if (not isinstance(item, dict) or not isinstance(item.get("File"), str)
+                    or not item["File"] or type(item.get("StartLine")) is not int
+                    or item["StartLine"] < 1 or not isinstance(item.get("RuleID") or item.get("RuleId"), str)):
+                incomplete = True
+                continue
             findings.append(Finding(
                 "OPEN_SOURCE_SECRET:" + str(item.get("RuleID") or item.get("RuleId") or "secret-detection"),
                 "high",
@@ -113,7 +152,7 @@ def _run_gitleaks(root):
             ))
     except (OSError, subprocess.TimeoutExpired, json.JSONDecodeError, UnicodeError):
         return [], "failed"
-    return findings, "complete"
+    return findings, "incomplete" if incomplete else "complete"
 
 
 def scan_external(root):
@@ -121,7 +160,16 @@ def scan_external(root):
     rules = _semgrep_rules(root)
     semgrep_findings, semgrep_status = _run_semgrep(Path(root), rules)
     gitleaks_findings, gitleaks_status = _run_gitleaks(Path(root))
-    return semgrep_findings + gitleaks_findings, {
+    findings = semgrep_findings + gitleaks_findings
+    for label, status in (("Community code rules", semgrep_status), ("Community secret rules", gitleaks_status)):
+        if status in {"failed", "incomplete", "missing-plugin"}:
+            findings.append(Finding(
+                "EXTERNAL_SCAN_INCOMPLETE", "high", ".", 0,
+                (label + " has rules that require an unavailable scanner plugin."
+                 if status == "missing-plugin" else label + " could not complete a validated scan."),
+                "Review scanner installation, configuration and diagnostics; rerun the scan.",
+            ))
+    return findings, {
         "community_code_rules": semgrep_status,
         "semgrep_rules": str(rules) if rules else None,
         "community_secret_rules": gitleaks_status,
