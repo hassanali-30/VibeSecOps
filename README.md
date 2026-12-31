@@ -10,7 +10,7 @@ VibeSecOps includes pinned open-source code analysis and secret detection rule c
 
 ## Safe fixes
 
-In the GUI, choose the project folder or files and select **Scan source** to review them. Select **Create fixed copy** to get a ZIP with the selected files, a before-and-after scan report, and any safe corrections. The original files are not changed. The current auto-fix set is deliberately narrow: Python `debug=True` and disabled TLS verification, plus JavaScript/TypeScript `rejectUnauthorized: false`. Findings outside these exact patterns stay open for manual review. Review the downloaded diff and report before using the copy.
+In the GUI, choose the project folder or files and select **Apply safe fixes and recheck**. VibeSecOps scans the selection, edits only supported exact patterns in a temporary copy, and scans that copy again before creating a ZIP. The original files are not changed. The current auto-fix set covers Python server `debug=True`, Python HTTP client `verify=False`, JavaScript/TypeScript `rejectUnauthorized: false`, and Node `NODE_TLS_REJECT_UNAUTHORIZED=0` configuration. Incomplete scans are stopped. The ZIP contains a per-file, per-line change log, fix verification summary, and complete before-and-after scan reports. Findings outside these patterns stay open for manual review; inspect the report and fixed copy before using them.
 
 ## Security review workflow
 
@@ -27,6 +27,7 @@ python -m vibesecops checklist /path/to/app --evidence evidence.json --require-c
 | Area | Coverage |
 |---|---|
 | Secrets | Potential hard-coded credentials, private-key markers, sensitive client-exposed variables |
+| Source language inventory | Includes C/C++, Dart, Scala, Elixir, Lua, Perl and Haskell source extensions for local scanning; bundled rules add language-specific findings where matching rules exist |
 | Python | AST-based checks for dynamic execution, shell execution, dynamic SQL text, disabled TLS verification, debug mode and deserialization |
 | JavaScript / TypeScript | Dynamic-code patterns, raw HTML rendering, browser token storage, wildcard CORS and TLS config |
 | Configuration | Supported environment/configuration formats; debug and unrestricted cross-origin settings |

@@ -29,3 +29,5 @@ The code analysis collection is the Semgrep Community Edition rules repository, 
 ## Coverage status
 
 Community rules are optional: uninstalled tools or rule sets are reported in coverage. If an installed scanner fails, returns malformed evidence, or reports analysis errors, VibeSecOps records incomplete external coverage as a high-severity finding instead of treating it as a clean scan. The scanner never loads rule configuration from the untrusted source target; use the trusted installed rules or explicitly configure VIBESECOPS_SEMGREP_RULES.
+
+The full community collection can contain rules that require an unavailable plugin. When these are the only analysis errors, coverage is reported as `missing-plugin` (not `complete`), with a high-severity incomplete-coverage finding. Other error types or malformed findings remain `incomplete` or `failed`. The CI smoke test checks a small locally supported rule independently from the full collection.

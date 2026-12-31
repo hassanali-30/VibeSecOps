@@ -208,7 +208,7 @@
               <div class="upload-actions"><button class="button button-secondary" type="button" onclick="document.getElementById('folderInput').click()">Choose project folder</button><button class="button button-secondary" type="button" onclick="document.getElementById('filesInput').click()">Choose files</button></div>
               <div id="pickerNote" class="upload-info" aria-live="polite">No files selected.</div>
               <div class="source-actions"><button id="scanUploadButton" class="button button-primary" type="button" onclick="runSelectedScan()" disabled>Review selected files</button><button id="fixButton" class="button button-quiet" type="button" onclick="runFix()" disabled>Apply safe fixes and recheck</button></div>
-              <p class="hint">The fixer works on a temporary copy and downloads the result. Your originals are not changed.</p>
+              <p class="hint">Safe fixes scan the selected files, update only supported exact patterns in a temporary copy, then scan that copy again. The ZIP includes the updated files and an audit report. Your originals are not changed; incomplete scans are stopped.</p>
               <div id="sourceOut" class="result" aria-live="polite"></div>
             </div>
           </section>
@@ -343,8 +343,8 @@
         if (!response.ok) { const error = await response.json(); throw new Error(error.error || 'Fix run failed'); }
         const blob = await response.blob(); const url = URL.createObjectURL(blob); const link = document.createElement('a');
         link.href = url; link.download = 'VibeSecOps-reviewed-copy.zip'; link.click(); URL.revokeObjectURL(url);
-        const fixes = response.headers.get('X-VibeSecOps-Fixes') || '0'; const remaining = response.headers.get('X-VibeSecOps-Remaining') || '0';
-        out.className = 'result show'; out.innerHTML = `<div class="result-message"><div class="status-note ${Number(remaining) ? 'warn' : 'good'}"><strong>Reviewed copy downloaded.</strong><br>${esc(fixes)} safe correction${Number(fixes) === 1 ? '' : 's'} applied · ${esc(remaining)} finding${Number(remaining) === 1 ? '' : 's'} remain. Open <b>VIBESECOPS_REVIEW_REPORT.json</b> in the ZIP to compare the scans.</div></div>`;
+        const fixes = response.headers.get('X-VibeSecOps-Fixes') || '0'; const verified = response.headers.get('X-VibeSecOps-Verified') || '0'; const remaining = response.headers.get('X-VibeSecOps-Remaining') || '0';
+        out.className = 'result show'; out.innerHTML = `<div class="result-message"><div class="status-note ${Number(remaining) ? 'warn' : 'good'}"><strong>Reviewed copy downloaded.</strong><br>${esc(fixes)} safe correction${Number(fixes) === 1 ? '' : 's'} applied · ${esc(verified)} verified by the second scan · ${esc(remaining)} finding${Number(remaining) === 1 ? '' : 's'} remain. Open <b>VIBESECOPS_REVIEW_REPORT.json</b> in the ZIP for the audit summary and before/after scans.</div></div>`;
       } catch (error) { out.className = 'result show'; out.innerHTML = `<div class="result-message"><div class="status-note error">${esc(error.message)}</div></div>`; }
     }
     function runSource() { scanPath('source', 'sourceOut', {directory:document.getElementById('path').value}); }

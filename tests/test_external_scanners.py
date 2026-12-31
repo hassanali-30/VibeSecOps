@@ -46,6 +46,20 @@ class ExternalScannerTests(unittest.TestCase):
         self.assertIn("Rule parse error=1", logs.output[0])
         self.assertNotIn("synthetic-private-value", logs.output[0])
 
+    def test_only_missing_plugin_is_distinguished_from_other_errors(self):
+        plugin = {"type": "Missing plugin"}
+        self.assertEqual(self.semgrep({"results": [], "errors": [plugin]}), ([], "missing-plugin"))
+        self.assertEqual(self.semgrep({"results": [], "errors": [plugin, {"type": "Timeout"}]}), ([], "incomplete"))
+        self.assertEqual(self.semgrep({"results": [{}], "errors": [plugin]}), ([], "incomplete"))
+
+    def test_missing_plugin_still_emits_high_coverage_finding(self):
+        with TemporaryDirectory() as tmp, patch("vibesecops.external_scanners._run_semgrep", return_value=([], "missing-plugin")), patch("vibesecops.external_scanners._run_gitleaks", return_value=([], "complete")):
+            findings, coverage = scan_external(tmp)
+            self.assertEqual(coverage["community_code_rules"], "missing-plugin")
+            self.assertEqual(len(findings), 1)
+            self.assertEqual(findings[0].severity, "high")
+            self.assertIn("unavailable scanner plugin", findings[0].message)
+
     def test_semgrep_valid_clean_and_nonzero(self):
         self.assertEqual(self.semgrep({"results": [], "errors": []}), ([], "complete"))
         self.assertEqual(self.semgrep({"results": [], "errors": []}, returncode=1), ([], "failed"))

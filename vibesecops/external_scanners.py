@@ -70,8 +70,12 @@ def _run_semgrep(root, rules):
     if not isinstance(payload, dict) or not isinstance(payload.get("results"), list) or not isinstance(payload.get("errors"), list):
         return [], "failed"
     findings = []
-    incomplete = bool(payload["errors"])
-    if incomplete:
+    errors = payload["errors"]
+    missing_plugin = bool(errors) and all(
+        isinstance(error, dict) and error.get("type") == "Missing plugin" for error in errors
+    )
+    incomplete = bool(errors) and not missing_plugin
+    if errors:
         # Report bounded diagnostic categories, never raw messages/source snippets.
         categories = Counter()
         for error in payload["errors"]:
@@ -103,7 +107,7 @@ def _run_semgrep(root, rules):
             str(extra.get("message") or "An open-source code rule matched."),
             "Review the rule details, verify the data flow, and apply the suggested remediation.",
         ))
-    return findings, "incomplete" if incomplete else "complete"
+    return findings, "incomplete" if incomplete else ("missing-plugin" if missing_plugin else "complete")
 
 
 def _gitleaks_config():
@@ -158,10 +162,11 @@ def scan_external(root):
     gitleaks_findings, gitleaks_status = _run_gitleaks(Path(root))
     findings = semgrep_findings + gitleaks_findings
     for label, status in (("Community code rules", semgrep_status), ("Community secret rules", gitleaks_status)):
-        if status in {"failed", "incomplete"}:
+        if status in {"failed", "incomplete", "missing-plugin"}:
             findings.append(Finding(
                 "EXTERNAL_SCAN_INCOMPLETE", "high", ".", 0,
-                label + " could not complete a validated scan.",
+                (label + " has rules that require an unavailable scanner plugin."
+                 if status == "missing-plugin" else label + " could not complete a validated scan."),
                 "Review scanner installation, configuration and diagnostics; rerun the scan.",
             ))
     return findings, {

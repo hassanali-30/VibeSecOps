@@ -47,6 +47,24 @@ class SourceTests(unittest.TestCase):
                 self.assertEqual(coverage["files_scanned"], 1)
                 self.assertIn("DYNAMIC_CODE_EXECUTION", {item.rule for item in findings})
 
+    def test_additional_language_extensions_are_scanned(self):
+        filenames = (
+            "main.c", "header.h", "main.cc", "main.cpp", "main.cxx",
+            "header.hh", "header.hpp", "header.hxx", "main.m", "main.mm",
+            "main.dart", "Main.scala", "build.sc", "app.ex", "app.exs",
+            "main.lua", "script.pl", "module.pm", "Main.hs", "Main.lhs",
+        )
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for filename in filenames:
+                (root / filename).write_text("API_KEY = 'synthetic-credential-value-12345'\\n")
+            findings, coverage = scan_tree(root)
+            self.assertEqual(coverage["files_scanned"], len(filenames))
+            self.assertEqual(
+                {item.location for item in findings if item.rule == "HARDCODED_SECRET_REVIEW"},
+                set(filenames),
+            )
+
     def test_unsafe_html(self):
         self.assertIn("DOM_HTML_SINK", self.rules("element.innerHTML = value"))
 
@@ -61,6 +79,10 @@ class SourceTests(unittest.TestCase):
 
     def test_tls_disabled_node(self):
         self.assertIn("TLS_VERIFICATION_DISABLED", self.rules("NODE_TLS_REJECT_UNAUTHORIZED=0", env=True))
+
+    def test_tls_disabled_node_option(self):
+        self.assertIn("TLS_VERIFICATION_DISABLED", self.rules("const agent = { rejectUnauthorized: false };"))
+
 
     def test_debug_config(self):
         self.assertIn("INSECURE_CONFIG_REVIEW", self.rules("DEBUG=true", env=True))

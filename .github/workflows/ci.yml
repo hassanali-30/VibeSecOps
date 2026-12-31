@@ -61,7 +61,35 @@ jobs:
           with open("scanner-report.json", encoding="utf-8") as stream:
               report = json.load(stream)
           engines = report["coverage"]["external_scanners"]
-          assert engines["community_code_rules"] == "complete", engines
+          assert engines["community_code_rules"] in {"complete", "missing-plugin"}, engines
+          if engines["community_code_rules"] == "missing-plugin":
+              assert any(f["rule"] == "EXTERNAL_SCAN_INCOMPLETE" and f["severity"] == "high"
+                         for f in report["findings"]), "Missing incomplete-coverage finding"
+              print("Full code rule coverage is limited by unavailable plugins; the release gate remains blocking.")
           assert engines["community_secret_rules"] == "complete", engines
-          print("Both community rule collections ran successfully.")
+          print("Community rule collection smoke test completed with explicit coverage status.")
+          PY
+      - name: Verify supported code-rule execution separately
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from tempfile import TemporaryDirectory
+          from vibesecops.external_scanners import _run_semgrep
+
+          with TemporaryDirectory() as temp:
+              base = Path(temp)
+              source = base / "source"
+              rules = base / "rules" / "python"
+              source.mkdir()
+              rules.mkdir(parents=True)
+              (source / "fixture.py").write_text('danger("fixture")\n', encoding="utf-8")
+              (rules / "fixture.yml").write_text(
+                  "rules:\n  - id: local-smoke-check\n    languages: [python]\n"
+                  "    message: Synthetic fixture matched\n    severity: ERROR\n"
+                  "    pattern: danger($X)\n", encoding="utf-8"
+              )
+              findings, status = _run_semgrep(source, rules.parent)
+              assert status == "complete", status
+              assert any(f.rule.endswith("local-smoke-check") for f in findings), findings
+              print("Supported rule executed and reported a synthetic finding.")
           PY

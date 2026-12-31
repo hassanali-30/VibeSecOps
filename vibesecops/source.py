@@ -10,10 +10,16 @@ from .external_scanners import scan_external
 
 SKIP_DIRS = {".git", ".hg", ".svn", "node_modules", ".venv", "venv", ".envs", "__pycache__",
              "dist", "build", "vendor", ".next", ".cache", "coverage"}
-TEXT_SUFFIXES = {".py", ".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs", ".html",
-                 ".vue", ".svelte", ".astro", ".json", ".yaml", ".yml", ".toml",
-                 ".ini", ".cfg", ".properties", ".sql", ".sh", ".php", ".java",
-                 ".go", ".rs", ".cs", ".rb", ".kt", ".swift", ".xml"}
+TEXT_SUFFIXES = {
+    ".py", ".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs", ".html",
+    ".vue", ".svelte", ".astro", ".json", ".yaml", ".yml", ".toml",
+    ".ini", ".cfg", ".properties", ".sql", ".sh", ".php", ".java",
+    ".go", ".rs", ".cs", ".rb", ".kt", ".swift", ".xml",
+    # C and C++
+    ".c", ".h", ".cc", ".cpp", ".cxx", ".hh", ".hpp", ".hxx", ".m", ".mm",
+    # Dart, Scala, Elixir, Lua, Perl and Haskell
+    ".dart", ".scala", ".sc", ".ex", ".exs", ".lua", ".pl", ".pm", ".hs", ".lhs",
+}
 JS_SUFFIXES = {".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs", ".html", ".vue", ".svelte", ".astro"}
 MAX_FILE_BYTES = 1024 * 1024
 MAX_FILES = 5000
@@ -76,6 +82,10 @@ def line_rules(text, path, suffix, env_file=False):
                                        "Potential hard-coded credential detected; value redacted.",
                                        "Verify whether it is real, rotate if exposed, and use a secret manager."))
         if re.search(r"\b(?:NODE_TLS_REJECT_UNAUTHORIZED)\b[\s\"']*[:=]\s*[\"']?0\b", line):
+            results.append(finding("TLS_VERIFICATION_DISABLED", "high", path, number,
+                                   "Node.js TLS verification appears disabled.",
+                                   "Restore certificate verification and configure trusted certificates."))
+        if re.search(r"\brejectUnauthorized\s*:\s*false\b", line, re.I):
             results.append(finding("TLS_VERIFICATION_DISABLED", "high", path, number,
                                    "Node.js TLS verification appears disabled.",
                                    "Restore certificate verification and configure trusted certificates."))
