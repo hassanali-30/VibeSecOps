@@ -73,3 +73,20 @@ class HistoryTests(unittest.TestCase):
         findings, coverage = scan_history(self.root)
         self.assertIn("café test/.env", [item.location.split(":", 2)[-1] for item in findings])
         self.assertNotIn("synthetic-unicode-credential-123", str(findings))
+
+    def test_repository_diff_prefix_config_cannot_change_reported_path(self):
+        self.git("config", "diff.noprefix", "true")
+        (self.root / "b").mkdir()
+        (self.root / "b" / ".env").write_text("API_KEY=synthetic-prefix-credential-123\n")
+        self.git("add", ".")
+        self.git("commit", "-qm", "Synthetic prefix test")
+        findings, _ = scan_history(self.root, 1)
+        self.assertEqual([item.location.split(":", 2)[-1] for item in findings], ["b/.env"])
+        self.assertNotIn("synthetic-prefix-credential-123", str(findings))
+
+    def test_control_character_does_not_split_patch_record(self):
+        (self.root / ".env").write_text("COMMENT=first\x0b+second\nAPI_KEY=synthetic-control-credential-123\n")
+        self.git("add", ".env")
+        self.git("commit", "-qm", "Synthetic control character test")
+        findings, _ = scan_history(self.root, 1)
+        self.assertEqual([item.line for item in findings], [2])

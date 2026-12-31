@@ -64,14 +64,21 @@ def scan_history(root, max_commits=25):
             raise ValueError("History path must be the Git repository root")
         patch = read_bounded_patch(command + ["log", f"--max-count={max_commits}", "--no-merges",
                                                "--format=VIBE-HISTORY-COMMIT %H", "--patch", "--unified=0",
-                                               "--no-renames", "--no-ext-diff", "--no-textconv", "--no-color", "HEAD", "--"])
+                                               "--no-renames", "--no-ext-diff", "--no-textconv", "--no-color",
+                                               "--no-show-signature", "--no-notes", "--no-decorate",
+                                               "--src-prefix=a/", "--dst-prefix=b/",
+                                               "--output-indicator-new=+", "--output-indicator-old=-",
+                                               "--output-indicator-context= ", "HEAD", "--"])
     except (OSError, subprocess.SubprocessError) as error:
         raise ValueError("Git history could not be read within the scan limits") from error
     truncated = len(patch) > MAX_PATCH_BYTES
     text = patch[:MAX_PATCH_BYTES].decode("utf-8", errors="replace")
     findings, commits = [], set()
     commit, path, line_number = None, None, None
-    for line in text.splitlines():
+    # Git patch records are LF-delimited; other control characters may occur inside source lines.
+    if truncated:
+        text = text.rsplit("\n", 1)[0] if "\n" in text else ""
+    for line in text.split("\n"):
         marker = COMMIT_MARKER.fullmatch(line)
         if marker:
             commit, path, line_number = marker.group(1), None, None
