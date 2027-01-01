@@ -5,7 +5,7 @@ from email.parser import BytesParser
 import json
 from io import BytesIO
 from pathlib import Path
-from pathlib import PurePosixPath
+from pathlib import PurePosixPath, PureWindowsPath
 import subprocess
 import sys
 import tempfile
@@ -16,8 +16,45 @@ from .fixer import apply_safe_fixes
 PAGE = (Path(__file__).with_name("static") / "index.html").read_text(encoding="utf-8")
 
 
+def safe_upload_path(filename):
+    # Apply both POSIX and Windows filename restrictions before joining a temporary root.
+    if not filename or "\\" in filename or any(ord(char) < 32 for char in filename):
+        raise ValueError("Uploaded files must use safe relative paths")
+    pieces = filename.split("/")
+    if any(not piece or piece in {".", ".."} or piece.endswith((" ", "."))
+           or any(char in piece for char in ':*?"<>|')
+           or PureWindowsPath(piece).is_reserved() for piece in pieces):
+        raise ValueError("Uploaded files must use safe relative paths")
+    return PurePosixPath(*pieces)
+
+
 class Handler(BaseHTTPRequestHandler):
+    def local_request(self):
+        expected = f"127.0.0.1:{self.server.server_port}"
+        hosts = self.headers.get_all("Host", [])
+        origins = self.headers.get_all("Origin", [])
+        if hosts != [expected] or (origins and origins != [f"http://{expected}"]):
+            self.send_error(403, "Only the local application origin is allowed")
+            return False
+        if self.headers.get("Sec-Fetch-Site") == "cross-site":
+            self.send_error(403, "Cross-site requests are not allowed")
+            return False
+        return True
+
+    def body_length(self, limit):
+        values = self.headers.get_all("Content-Length", [])
+        if self.headers.get("Transfer-Encoding") is not None or len(values) != 1:
+            raise ValueError("Expected a single Content-Length")
+        value = values[0]
+        if not value.isascii() or not value.isdecimal() or len(value) > 10:
+            raise ValueError("Invalid Content-Length")
+        length = int(value)
+        if not 0 < length <= limit:
+            raise ValueError("Request size is outside the allowed limit")
+        return length
+
     def do_GET(self):
+        if not self.local_request(): return
         if self.path == "/favicon.svg":
             data = (Path(__file__).with_name("static") / "icon.svg").read_bytes()
             self.send_response(200)
@@ -36,6 +73,7 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers(); self.wfile.write(data)
 
     def do_POST(self):
+        if not self.local_request(): return
         if self.path == "/scan-upload":
             self.scan_upload()
             return
@@ -45,8 +83,7 @@ class Handler(BaseHTTPRequestHandler):
         if self.path != "/scan":
             self.send_error(404); return
         try:
-            if int(self.headers.get("Content-Length", "0")) > 8192: raise ValueError("Request too large")
-            data = json.loads(self.rfile.read(int(self.headers.get("Content-Length", "0"))))
+            data = json.loads(self.rfile.read(self.body_length(8192)))
             mode = data.get("mode")
             if mode == "source":
                 directory = data.get("directory", "").strip()
@@ -74,9 +111,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def scan_upload(self):
         try:
-            length = int(self.headers.get("Content-Length", "0"))
-            if length <= 0 or length > 30 * 1024 * 1024:
-                raise ValueError("Upload must be between 1 byte and 30 MiB")
+            length = self.body_length(30 * 1024 * 1024)
             content_type = self.headers.get("Content-Type", "").encode("ascii", "strict")
             raw = self.rfile.read(length)
             message = BytesParser(policy=policy.default).parsebytes(
@@ -93,11 +128,7 @@ class Handler(BaseHTTPRequestHandler):
                     history = part.get_content().strip().lower() == "yes"
                 elif name == "files" and part.get_filename() is not None:
                     filename = part.get_filename()
-                    if "\\" in filename or "\x00" in filename:
-                        raise ValueError("Uploaded paths must use safe relative folder names")
-                    relative = PurePosixPath(filename)
-                    if relative.is_absolute() or any(piece in ("", ".", "..") for piece in relative.parts):
-                        raise ValueError("Uploaded files must use safe relative paths")
+                    relative = safe_upload_path(filename)
                     data = part.get_payload(decode=True) or b""
                     if len(data) > 1024 * 1024:
                         raise ValueError(f"{filename}: file exceeds the 1 MiB scan limit")
@@ -142,9 +173,7 @@ class Handler(BaseHTTPRequestHandler):
         fix_count = 0
         remaining_count = 0
         try:
-            length = int(self.headers.get("Content-Length", "0"))
-            if length <= 0 or length > 30 * 1024 * 1024:
-                raise ValueError("Upload must be between 1 byte and 30 MiB")
+            length = self.body_length(30 * 1024 * 1024)
             content_type = self.headers.get("Content-Type", "").encode("ascii", "strict")
             message = BytesParser(policy=policy.default).parsebytes(
                 b"Content-Type: " + content_type + b"\r\nMIME-Version: 1.0\r\n\r\n" + self.rfile.read(length))
@@ -155,11 +184,7 @@ class Handler(BaseHTTPRequestHandler):
                 if part.get_param("name", header="content-disposition") != "files" or part.get_filename() is None:
                     continue
                 filename = part.get_filename()
-                if "\\" in filename or "\x00" in filename:
-                    raise ValueError("Selected files must use safe relative paths")
-                relative = PurePosixPath(filename)
-                if relative.is_absolute() or any(piece in ("", ".", "..") for piece in relative.parts):
-                    raise ValueError("Selected files must use safe relative paths")
+                relative = safe_upload_path(filename)
                 data = part.get_payload(decode=True) or b""
                 if len(data) > 1024 * 1024:
                     raise ValueError(f"{filename}: file exceeds the 1 MiB limit")
