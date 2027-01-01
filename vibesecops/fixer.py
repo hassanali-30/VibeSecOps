@@ -45,18 +45,24 @@ def apply_safe_fixes(root, findings):
     for finding in findings:
         rule = finding.get("rule")
         line = finding.get("line", 0)
-        if rule not in SAFE_REPLACEMENTS or not isinstance(line, int) or line < 1:
+        if rule not in SAFE_REPLACEMENTS or type(line) is not int or line < 1:
             continue
         location = finding.get("location", "")
         if not isinstance(location, str) or not location or "\x00" in location:
             continue
         candidate = Path(location)
         candidate = candidate if candidate.is_absolute() else root / candidate
-        if candidate.is_symlink():
-            continue
         try:
-            relative = candidate.resolve(strict=True).relative_to(root)
-        except (ValueError, OSError):
+            relative = candidate.relative_to(root)
+            if ".." in relative.parts:
+                continue
+            # Do not resolve away intermediate symlinks, even when pointing inside root.
+            if any(root.joinpath(*relative.parts[:n]).is_symlink()
+                   for n in range(1, len(relative.parts) + 1)):
+                continue
+            if candidate.resolve(strict=True) != root / relative:
+                continue
+        except (ValueError, OSError, RuntimeError):
             continue
         extension = ".env" if relative.name == ".env" or relative.name.startswith(".env.") else relative.suffix.lower()
         if any(part in EXCLUDED for part in relative.parts) or extension not in SUPPORTED:
@@ -71,7 +77,7 @@ def apply_safe_fixes(root, findings):
     for (relative, number, rule), patterns in ordered:
         path = root / relative
         try:
-            if path.is_symlink() or not path.is_file() or path.stat().st_size > MAX_FIX_FILE_BYTES:
+            if any(root.joinpath(*relative.parts[:n]).is_symlink() for n in range(1, len(relative.parts) + 1)) or not path.is_file() or path.stat().st_size > MAX_FIX_FILE_BYTES:
                 continue
             with path.open("r", encoding="utf-8", newline="") as stream:
                 lines = stream.readlines()
