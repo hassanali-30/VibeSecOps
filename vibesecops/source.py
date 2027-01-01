@@ -131,8 +131,8 @@ def python_rules(text, path):
     results = []
     try:
         tree = ast.parse(text)
-    except SyntaxError as error:
-        return [finding("PYTHON_PARSE_INCOMPLETE", "medium", path, error.lineno or 1,
+    except (SyntaxError, RecursionError) as error:
+        return [finding("PYTHON_PARSE_INCOMPLETE", "medium", path, getattr(error, "lineno", None) or 1,
                         "Python file could not be parsed; AST coverage is incomplete.",
                         "Resolve the syntax error and rerun the scan.")]
     for node in ast.walk(tree):
@@ -170,6 +170,12 @@ def python_rules(text, path):
         ):
             add("PASSWORD_HASH_REVIEW", "high", "Fast general-purpose hash is applied to a password-like value.",
                 "Use a dedicated password hashing algorithm such as Argon2id or bcrypt with suitable parameters.")
+        if name in {"yaml.unsafe_load", "yaml.unsafe_load_all"} or (
+                name in {"yaml.load", "yaml.load_all"} and
+                any(dotted_name(loader) in {"yaml.Loader", "yaml.UnsafeLoader", "yaml.CLoader", "yaml.CUnsafeLoader"}
+                    for loader in ([kws["Loader"]] if "Loader" in kws else node.args[1:2]))):
+            add("UNSAFE_DESERIALIZATION_REVIEW", "medium", "YAML deserialization uses an unsafe loader.",
+                "Use yaml.safe_load or safe_load_all for untrusted YAML.")
         if name in {"pickle.loads", "pickle.load"}:
             add("UNSAFE_DESERIALIZATION_REVIEW", "medium", "Pickle deserialization requires trust-boundary review.",
                 "Do not deserialize untrusted pickle data; prefer simple data formats.")
