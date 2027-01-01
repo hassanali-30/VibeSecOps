@@ -1,6 +1,6 @@
 """Deterministic, redacted findings and JSON/SARIF reporting."""
 from dataclasses import asdict, dataclass
-from urllib.parse import quote
+from urllib.parse import quote, urlsplit
 
 LEVELS = {"info": 0, "low": 1, "medium": 2, "high": 3}
 SARIF_LEVEL = {"info": "note", "low": "note", "medium": "warning", "high": "error"}
@@ -17,7 +17,7 @@ class Finding:
 
 
 def ordered(findings):
-    return sorted(set(findings), key=lambda f: (-LEVELS[f.severity], f.location, f.line, f.rule, f.message))
+    return sorted(set(findings), key=lambda f: (-LEVELS[f.severity], f.location, f.line, f.rule, f.message, f.recommendation))
 
 
 def json_report(kind, findings, coverage):
@@ -36,7 +36,13 @@ def sarif_report(findings):
                                   "defaultConfiguration": {"level": SARIF_LEVEL[f.severity]}})
     results = []
     for f in findings:
-        uri = quote(f.location, safe="/:@[]") if not f.location.startswith("http") else f.location
+        # Only real HTTP(S) URLs are preserved as URLs; local names are URI-escaped.
+        # A colon in a relative path must not be mistaken for a URI scheme.
+        try:
+            is_http_url = f.location.startswith(("http://", "https://")) and bool(urlsplit(f.location).hostname)
+        except ValueError:
+            is_http_url = False
+        uri = f.location if is_http_url else quote(f.location, safe="/")
         location = {"physicalLocation": {"artifactLocation": {"uri": uri}}}
         if f.line:
             location["physicalLocation"]["region"] = {"startLine": f.line}
